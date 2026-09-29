@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// RF01 - Usuários e autenticação
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  role          Role     @default(STUDENT)
+  xp            Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  attempts      Attempt[]
+  simulados     Simulado[]
+  rankingEntry  RankingEntry?
+  achievements  UserAchievement[]
+
+  @@map("users")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+// RF02 - Banco de questões
+model Question {
+  id           String     @id @default(uuid())
+  statement    String     @db.Text
+  options      Json
+  correctKey   String
+  explanation  String?    @db.Text
+  year         Int?
+  source       String?
+  area         Area
+  subject      String
+  topic        String?
+  difficulty   Difficulty @default(MEDIUM)
+  isCustom     Boolean    @default(false)
+  createdById  String?
+  createdAt    DateTime   @default(now())
+
+  attempts      Attempt[]
+  simuladoItems SimuladoItem[]
+
+  @@index([area, subject])
+  @@index([year, source])
+  @@map("questions")
+}
+
+enum Area {
+  LINGUAGENS
+  HUMANAS
+  NATUREZA
+  MATEMATICA
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+// RF03 - Simulados
+model Simulado {
+  id          String    @id @default(uuid())
+  title       String
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  durationMin Int       @default(180)
+  isCompleted Boolean   @default(false)
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  score       Float?
+
+  items SimuladoItem[]
+
+  @@map("simulados")
+}
+
+model SimuladoItem {
+  id          String    @id @default(uuid())
+  simuladoId  String
+  questionId  String
+  simulado    Simulado  @relation(fields: [simuladoId], references: [id], onDelete: Cascade)
+  question    Question  @relation(fields: [questionId], references: [id])
+  order       Int
+  selectedKey String?
+  isCorrect   Boolean?
+
+  @@unique([simuladoId, questionId])
+  @@map("simulado_items")
+}
+
+// RF04/05 - Tentativas e desempenho
+model Attempt {
+  id          String   @id @default(uuid())
+  userId      String
+  questionId  String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question    Question @relation(fields: [questionId], references: [id])
+  selectedKey String
+  isCorrect   Boolean
+  timeSpent   Int?
+  xpEarned    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("attempts")
+}
+
+// RF06/07 - Gamificação e ranking
+model RankingEntry {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalXp   Int      @default(0)
+  position  Int?
+  updatedAt DateTime @updatedAt
+
+  @@index([totalXp(sort: Desc)])
+  @@map("ranking_entries")
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  title       String
+  description String
+  iconUrl     String?
+  xpReward    Int      @default(0)
+
+  userAchievements UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
