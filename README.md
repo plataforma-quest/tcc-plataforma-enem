@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ENEM Platform — Backend
 
 API REST da plataforma de questões para ENEM e vestibulares.
@@ -25,3 +26,6 @@ TCC — ETEC Abdias do Nascimento — 2026.
 - Raphael Delfino — Banco de questões / Simulados
 - Ryan Wallace — Dashboard / Gamificação
 - Thiago Rodrigues — Frontend / UX
+=======
+# tcc-plataforma-enem
+>>>>>>> 490472285ff278155ac940df0c72ca44c8234b3b
