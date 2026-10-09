@@ -1,0 +1,38 @@
+import express from 'express';
+import cors from 'cors';
+import path from 'node:path';
+import type { PrismaClient } from '@prisma/client';
+import type { AppConfig } from './config';
+import { asyncRoute, errorHandler, HttpError } from './lib/http';
+import { authMiddleware, authRoutes, originProtection } from './modules/auth';
+import { questionRoutes } from './modules/questions/routes';
+import { simuladoRoutes } from './modules/simulados';
+import { performanceRoutes } from './modules/performance';
+import { rateLimit } from './middlewares/rate-limit';
+
+export function createApp(db: PrismaClient, config: AppConfig) {
+  const app = express();
+  app.disable('x-powered-by');
+  // No blanket trust proxy: forged forwarding headers cannot bypass IP limits.
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    if (config.production) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    next();
+  });
+  app.use(cors({ origin: config.origin, credentials: true, allowedHeaders: ['Content-Type', 'X-CSRF-Token'] }));
+  app.get('/health', asyncRoute(async (_req, res) => {
+    try { await db.$queryRaw`SELECT 1`; res.json({ status: 'ok', database: 'connected' }); }
+    catch { res.status(500).json({ status: 'error', database: 'disconnected' }); }
+  }));
+  app.use('/api/v1', (_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); },
+    rateLimit(300, 60000), originProtection(config), express.json({ limit: '16kb' }), authMiddleware(db));
+  app.use('/api/v1', authRoutes(db, config), questionRoutes(db), performanceRoutes(db), simuladoRoutes(db));
+  app.use('/media', express.static(config.mediaDir, { dotfiles: 'deny', immutable: true, maxAge: '1y', index: false }));
+  app.use(express.static(path.resolve(__dirname, '../public'), { dotfiles: 'deny', index: 'index.html' }));
+  app.use((_req, _res, next) => next(new HttpError(404, 'not_found', 'Rota não encontrada.')));
+  app.use(errorHandler);
+  return app;
+}

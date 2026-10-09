@@ -22,6 +22,7 @@ model User {
   simulados     Simulado[]
   rankingEntry  RankingEntry?
   achievements  UserAchievement[]
+  sessions      Session[]
 
   @@map("users")
 }
@@ -42,18 +43,28 @@ model Question {
   year         Int?
   source       String?
   area         Area
-  subject      String
+  subject      String?
   topic        String?
-  difficulty   Difficulty @default(MEDIUM)
+  difficulty   Difficulty?
   isCustom     Boolean    @default(false)
   createdById  String?
   createdAt    DateTime   @default(now())
+  externalKey  String?    @unique
+  provider     String?
+  examKey      String?
+  externalIndex Int?
+  language     String?
+  content      Json?
+  sourceUrl    String?
+  fetchedAt    DateTime?
+  isAvailable  Boolean    @default(false)
 
   attempts      Attempt[]
   simuladoItems SimuladoItem[]
 
   @@index([area, subject])
   @@index([year, source])
+  @@index([provider, year, area, isAvailable])
   @@map("questions")
 }
 
@@ -81,9 +92,13 @@ model Simulado {
   startedAt   DateTime  @default(now())
   finishedAt  DateTime?
   score       Float?
+  filters     Json?
+  createdAt   DateTime  @default(now())
 
   items SimuladoItem[]
+  attempt SimuladoAttempt?
 
+  @@index([userId, createdAt])
   @@map("simulados")
 }
 
@@ -96,8 +111,16 @@ model SimuladoItem {
   order       Int
   selectedKey String?
   isCorrect   Boolean?
+  snapshot    Json?
+  explanation String?        @db.Text
+  correctKey  String?
+  externalKey String?
+  area        Area?
+  answers     SimuladoAnswer[]
 
   @@unique([simuladoId, questionId])
+  @@unique([simuladoId, order])
+  @@unique([id, simuladoId])
   @@map("simulado_items")
 }
 
@@ -154,4 +177,58 @@ model UserAchievement {
 
   @@unique([userId, achievementId])
   @@map("user_achievements")
+}
+
+// MVP: opaque sessions. The token itself is only stored in the browser cookie.
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @db.Char(64)
+  csrfToken String   @db.Char(64)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  FINISHED
+}
+
+// One execution per simulado for the MVP. Legacy Attempt remains untouched.
+model SimuladoAttempt {
+  id            String        @id @default(uuid())
+  simuladoId    String        @unique
+  simulado      Simulado      @relation(fields: [simuladoId], references: [id], onDelete: Restrict)
+  status        AttemptStatus @default(IN_PROGRESS)
+  startedAt     DateTime      @default(now())
+  expiresAt     DateTime
+  finishedAt    DateTime?
+  answeredCount Int?
+  correctCount  Int?
+  xpEarned      Int           @default(0)
+  answers       SimuladoAnswer[]
+
+  @@unique([id, simuladoId])
+  @@index([status, expiresAt])
+  @@map("simulado_attempts")
+}
+
+model SimuladoAnswer {
+  attemptId   String
+  itemId      String
+  simuladoId  String
+  attempt     SimuladoAttempt @relation(fields: [attemptId, simuladoId], references: [id, simuladoId], onDelete: Restrict)
+  item        SimuladoItem    @relation(fields: [itemId, simuladoId], references: [id, simuladoId], onDelete: Restrict)
+  selectedKey String?         @db.Char(1)
+  answeredAt  DateTime        @default(now())
+  isCorrect   Boolean?
+
+  @@id([attemptId, itemId])
+  @@index([itemId, simuladoId])
+  @@map("simulado_answers")
 }

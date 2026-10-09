@@ -4,6 +4,7 @@ node_modules/
 # Build
 dist/
 build/
+storage/
 
 # Variáveis de ambiente (NUNCA subir!)
 .env
