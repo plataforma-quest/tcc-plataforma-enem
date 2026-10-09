@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENEM • Plataforma de estudo</title>
+  <link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div><span class="eyebrow">MVP • TCC ETEC</span><h1>Seu próximo passo começa aqui.</h1>
+    <p>Questões do ENEM, simulados personalizados e evolução real.</p></div>
+    <div id="session-bar" hidden><span id="user-name"></span><button id="logout" class="secondary">Sair</button></div></header>
+  <main>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+    <section id="auth" class="grid">
+      <form id="login-form" class="card"><h2>Entrar</h2>
+        <label>E-mail<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button>Entrar na plataforma</button></form>
+      <form id="register-form" class="card"><h2>Criar conta</h2>
+        <label>Nome de exibição<input name="name" autocomplete="name" minlength="2" maxlength="120" required></label>
+        <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="muted">Mínimo de 8 caracteres; máximo de 72 bytes. Seu nome aparecerá no ranking.</p>
+        <button>Criar minha conta</button></form>
+    </section>
+    <div id="workspace" hidden>
+      <nav aria-label="Navegação principal">
+        <button data-view="dashboard">Meu desempenho</button><button data-view="study">Estudar</button>
+        <button data-view="history">Histórico</button><button data-view="ranking">Ranking</button>
+        <button data-view="profile">Perfil</button>
+      </nav>
+      <section id="dashboard" class="view"><h2>Seu desempenho</h2><div id="stats" class="metrics"></div>
+        <div class="card"><h3>Evolução dos últimos 20 simulados</h3><div id="evolution"></div></div>
+        <div class="card"><h3>Desempenho por área</h3><div id="area-stats"></div></div></section>
+      <section id="study" class="view" hidden><h2>Monte seu simulado</h2>
+        <p id="catalog-notice" class="muted"></p>
+        <form id="simulado-form" class="card">
+          <div class="grid"><label>Título<input name="title" value="Meu simulado ENEM" maxlength="120" required></label>
+          <label>Ano<select name="year" id="year" required></select></label>
+          <label>Idioma estrangeiro<select name="language" id="language"></select></label>
+          <label>Questões<input name="questionCount" type="number" min="1" max="50" value="5" required></label>
+          <label>Duração (minutos)<input name="durationMin" type="number" min="1" max="300" value="20" required></label></div>
+          <fieldset><legend>Áreas disponíveis</legend><div id="areas" class="checks"></div></fieldset>
+          <div class="actions"><button id="create-simulado">Criar e iniciar simulado</button><button id="browse" type="button" class="secondary">Consultar questões</button></div>
+        </form>
+        <div id="question-list"></div><button id="more-questions" class="secondary" hidden>Mais questões</button>
+        <h3>Seus simulados</h3><div id="simulado-list"></div><button id="more-simulados" class="secondary" hidden>Mais simulados</button>
+      </section>
+      <section id="history" class="view" hidden><h2>Histórico de resultados</h2><div id="history-list"></div><button id="more-history" class="secondary" hidden>Mais resultados</button></section>
+      <section id="ranking" class="view" hidden><h2>Ranking de estudo</h2><p class="muted">1 XP por resposta + 2 XP por acerto. Pontuação de estudo, sem equivalência com a nota oficial do ENEM.</p><div id="ranking-list"></div><button id="more-ranking" class="secondary" hidden>Próxima página</button></section>
+      <section id="profile" class="view" hidden><h2>Seu perfil</h2><form id="profile-form" class="card">
+        <label>Nome de exibição<input id="profile-name" name="name" minlength="2" maxlength="120" required></label>
+        <p id="profile-email"></p><button>Salvar nome</button></form></section>
+      <section id="attempt" class="view" hidden><div class="attempt-heading"><h2 id="attempt-title"></h2><p id="timer" aria-live="off"></p></div>
+        <p class="muted">As respostas são salvas ao selecionar. Ao recarregar, você pode continuar. O prazo é controlado pelo servidor.</p>
+        <div id="attempt-items"></div><button id="finish">Finalizar e corrigir</button></section>
+      <section id="result" class="view" hidden><h2>Resultado do simulado</h2><div id="result-summary" class="metrics"></div>
+        <p class="muted">Correção por acertos, sem TRI. Resoluções comentadas só são exibidas quando há fonte disponível.</p><div id="result-items"></div></section>
+    </div>
+  </main><footer>Plataforma de questões • ETEC • Conteúdo externo ENEM.dev • Interface de demonstração</footer>
+</body>
+</html>
