@@ -23,6 +23,22 @@ model User {
   rankingEntry  RankingEntry?
   achievements  UserAchievement[]
   sessions      Session[]
+  reviewedClassifications QuestionClassification[]
+  studySessions StudySession[]
+  learningActivities LearningActivity[]
+  xpEvents XpEvent[]
+  dailyStudy DailyStudy[]
+  studyRewards StudyReward[]
+  streakProtections StreakProtection[]
+  studyAnswers StudyAnswer[]
+  difficultyRatings DifficultyRating[]
+  socialProfile SocialProfile?
+  friendshipsA Friendship[] @relation("friendA")
+  friendshipsB Friendship[] @relation("friendB")
+  agoraMembership AgoraMember?
+  ownedAgora Agora[]
+  referralsSent Referral[] @relation("inviter")
+  referralReceived Referral? @relation("invitee")
 
   @@map("users")
 }
@@ -61,6 +77,11 @@ model Question {
 
   attempts      Attempt[]
   simuladoItems SimuladoItem[]
+  classification QuestionClassification?
+  learningActivities LearningActivity[]
+  studyAnswers StudyAnswer[]
+  difficultyRatings DifficultyRating[]
+  dailySelections DailyQuestion[]
 
   @@index([area, subject])
   @@index([year, source])
@@ -68,11 +89,48 @@ model Question {
   @@map("questions")
 }
 
+model DailyQuestion {
+  day String @id @db.Char(10)
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedAt DateTime @default(now())
+
+  @@index([questionId])
+  @@map("daily_questions")
+}
+
 enum Area {
   LINGUAGENS
   HUMANAS
   NATUREZA
   MATEMATICA
+}
+
+enum ClassificationStatus {
+  PENDING
+  AUTOMATIC
+  APPROVED
+  REJECTED
+}
+
+// Editorial metadata is separate from imported content and historical snapshots.
+model QuestionClassification {
+  questionId String @id
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  topicIds String[] @default([])
+  status ClassificationStatus @default(PENDING)
+  evidence Json
+  contentHash String @db.Char(64)
+  revision Int @default(1)
+  reviewedById String?
+  reviewedBy User? @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([topicIds], type: Gin)
+  @@map("question_classifications")
 }
 
 enum Difficulty {
@@ -116,6 +174,7 @@ model SimuladoItem {
   correctKey  String?
   externalKey String?
   area        Area?
+  topicIds    String[] @default([])
   answers     SimuladoAnswer[]
 
   @@unique([simuladoId, questionId])
@@ -211,7 +270,10 @@ model SimuladoAttempt {
   answeredCount Int?
   correctCount  Int?
   xpEarned      Int           @default(0)
+  xpRuleVersion Int           @default(1)
   answers       SimuladoAnswer[]
+  learningActivities LearningActivity[]
+  xpEvents XpEvent[]
 
   @@unique([id, simuladoId])
   @@index([status, expiresAt])
@@ -231,4 +293,255 @@ model SimuladoAnswer {
   @@id([attemptId, itemId])
   @@index([itemId, simuladoId])
   @@map("simulado_answers")
+}
+
+enum StudySessionStatus {
+  RUNNING
+  PAUSED
+  FINISHED
+  CANCELLED
+}
+
+model StudySession {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createKey String
+  status StudySessionStatus @default(RUNNING)
+  targetMs Int
+  confirmedMs Int @default(0)
+  xpEarned Int @default(0)
+  controllerId String
+  revision Int @default(0)
+  lastRequestId String?
+  lastHeartbeatAt DateTime?
+  attentionDueAt DateTime?
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  updatedAt DateTime @updatedAt
+  intervals StudyInterval[]
+  learningActivities LearningActivity[]
+  xpEvents XpEvent[]
+
+  @@unique([userId, createKey])
+  @@index([userId, startedAt])
+  @@map("study_sessions")
+}
+
+model StudyInterval {
+  id String @id @default(uuid())
+  sessionId String
+  session StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  startedAt DateTime
+  confirmedUntilAt DateTime
+  endedAt DateTime?
+
+  @@index([sessionId, startedAt])
+  @@map("study_intervals")
+}
+
+enum LearningActivityKind {
+  QUESTION
+  FOCUS
+}
+
+model LearningActivity {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceKey String
+  kind LearningActivityKind
+  questionId String?
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  attemptId String?
+  attempt SimuladoAttempt? @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session StudySession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  occurredAt DateTime
+  day String @db.Char(10)
+  area Area?
+  topicIds String[] @default([])
+  isCorrect Boolean?
+  durationMs Int @default(0)
+  questionOrder Int?
+  studyAnswerId String? @unique
+  studyAnswer StudyAnswer? @relation(fields: [studyAnswerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceKey])
+  @@index([userId, occurredAt])
+  @@index([userId, questionId, occurredAt])
+  @@index([userId, day, kind])
+  @@map("learning_activities")
+}
+
+model XpEvent {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceKey String
+  kind String
+  amount Int
+  ruleVersion Int
+  earnedAt DateTime
+  day String @db.Char(10)
+  attemptId String?
+  attempt SimuladoAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  sessionId String?
+  session StudySession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, sourceKey])
+  @@index([userId, earnedAt])
+  @@map("xp_events")
+}
+
+model DailyStudy {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day String @db.Char(10)
+  focusMs Int @default(0)
+  focusXp Int @default(0)
+  answeredCount Int @default(0)
+  correctCount Int @default(0)
+  qualifiedAt DateTime?
+
+  @@id([userId, day])
+  @@map("daily_study")
+}
+
+enum RewardCategory {
+  DAILY
+  WEEKLY
+  SPECIAL
+  STREAK
+  PRESENCE
+  GOAL
+}
+
+model StudyReward {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code String
+  period String @db.VarChar(10)
+  periodEnd String? @db.Char(10)
+  category RewardCategory
+  progress Int @default(0)
+  target Int
+  xpReward Int
+  completedAt DateTime?
+  claimedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, code, period])
+  @@index([userId, claimedAt, category])
+  @@map("study_rewards")
+}
+
+model StreakProtection {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day String @db.Char(10)
+  month String @db.Char(7)
+  usedAt DateTime @default(now())
+
+  @@id([userId, day])
+  @@unique([userId, month])
+  @@map("streak_protections")
+}
+
+model StudyAnswer {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  requestKey String
+  selectedKey String @db.Char(1)
+  isCorrect Boolean
+  xpEarned Int @default(0)
+  createdAt DateTime @default(now())
+  activity LearningActivity?
+  @@unique([userId, requestKey])
+  @@index([userId, questionId, createdAt])
+  @@map("study_answers")
+}
+
+model DifficultyRating {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  value Int
+  updatedAt DateTime @updatedAt
+  @@id([userId, questionId])
+  @@index([questionId])
+  @@map("difficulty_ratings")
+}
+
+model SocialProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle String @unique
+  avatar String @default("owl")
+  visibility String @default("PRIVATE")
+  shareXp Boolean @default(false)
+  shareTime Boolean @default(false)
+  shareStreak Boolean @default(false)
+  shareAchievements Boolean @default(false)
+  dailyQuestions Int @default(5)
+  dailyMinutes Int @default(10)
+  weeklyMinutes Int @default(150)
+  referralCode String @unique @default(uuid())
+  @@map("social_profiles")
+}
+
+model Friendship {
+  userAId String
+  userA User @relation("friendA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId String
+  userB User @relation("friendB", fields: [userBId], references: [id], onDelete: Cascade)
+  requesterId String
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  @@id([userAId, userBId])
+  @@index([userBId, status])
+  @@map("friendships")
+}
+
+model Agora {
+  id String @id @default(uuid())
+  name String
+  description String
+  image String @default("owl")
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  inviteCode String @unique @default(uuid())
+  weeklyGoalMinutes Int @default(300)
+  goalUpdatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  members AgoraMember[]
+  @@map("agoras")
+}
+
+model AgoraMember {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agoraId String
+  agora Agora @relation(fields: [agoraId], references: [id], onDelete: Cascade)
+  role String @default("MEMBER")
+  joinedAt DateTime @default(now())
+  @@index([agoraId, joinedAt])
+  @@map("agora_members")
+}
+
+model Referral {
+  inviteeId String @id
+  invitee User @relation("invitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+  inviterId String
+  inviter User @relation("inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  validatedAt DateTime?
+  @@index([inviterId, validatedAt])
+  @@map("referrals")
 }
