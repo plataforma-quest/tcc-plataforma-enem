@@ -14,7 +14,7 @@ const dummyHash = bcrypt.hashSync('not-a-real-account-password', 12);
 type Auth = { session: Session; user: User };
 
 export function publicUser(user: User) {
-  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt };
+  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, canReviewQuestions: user.role === 'ADMIN' };
 }
 
 function cookieToken(req: Request): string | undefined {

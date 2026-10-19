@@ -7,6 +7,12 @@ import { idSchema, letterSchema, paginationSchema, simuladoSchema } from '../lib
 import { authenticated, requireAuth, requireCsrf } from './auth';
 import { contentSchema } from './questions/model';
 import { rateLimit } from '../middlewares/rate-limit';
+import { examPresets } from './questions/exam-format';
+import { unlockAchievements } from './gamification';
+import { areaQuotas, catalogWhere, filterAreas } from './questions/filters';
+import { awardAnswers, lockXpUser, syncLegacyXp, XP_RULE_VERSION } from './xp';
+import { refreshEngagement } from './engagement';
+import { studyDay } from '../lib/study-time';
 
 const include = { simulado: { include: { items: { orderBy: { order: 'asc' as const } } } }, answers: true } as const;
 type FullAttempt = Prisma.SimuladoAttemptGetPayload<{ include: typeof include }>;
@@ -23,6 +29,8 @@ async function lockAttempt(tx: Prisma.TransactionClient, id: string, userId: str
 
 async function finishLocked(tx: Prisma.TransactionClient, attempt: FullAttempt): Promise<FullAttempt> {
   if (attempt.status === 'FINISHED') return attempt;
+  await lockXpUser(tx, attempt.simulado.userId);
+  await syncLegacyXp(tx, attempt.simulado.userId);
   let answeredCount = 0; let correctCount = 0;
   for (const item of attempt.simulado.items) {
     const answer = attempt.answers.find(a => a.itemId === item.id);
@@ -33,13 +41,22 @@ async function finishLocked(tx: Prisma.TransactionClient, attempt: FullAttempt):
     if (answer) await tx.simuladoAnswer.update({ where: { attemptId_itemId: { attemptId: attempt.id, itemId: item.id } }, data: { isCorrect: selected ? correct : null } });
   }
   const finishedAt = new Date(Math.min(Date.now(), attempt.expiresAt.getTime()));
-  // XP is stored once on this unique attempt; totals are computed from attempts.
+  const xpEarned = attempt.xpRuleVersion === 1 ? answeredCount + correctCount * 2 : await awardAnswers(tx, {
+    userId: attempt.simulado.userId, attemptId: attempt.id, finishedAt,
+    items: attempt.simulado.items.filter(item => attempt.answers.some(a => a.itemId === item.id && a.selectedKey)).map(item => ({
+      id: item.id, questionId: item.questionId, area: item.area, topicIds: item.topicIds, questionOrder: item.order,
+      isCorrect: attempt.answers.find(a => a.itemId === item.id)!.selectedKey === item.correctKey,
+    })),
+  });
   await tx.simuladoAttempt.update({ where: { id: attempt.id }, data: {
-    status: 'FINISHED', finishedAt, answeredCount, correctCount, xpEarned: answeredCount + correctCount * 2,
+    status: 'FINISHED', finishedAt, answeredCount, correctCount, xpEarned,
   } });
   await tx.simulado.update({ where: { id: attempt.simuladoId }, data: {
     isCompleted: true, finishedAt, score: correctCount / attempt.simulado.items.length * 100,
   } });
+  if (attempt.xpRuleVersion === 1) await syncLegacyXp(tx, attempt.simulado.userId);
+  await unlockAchievements(tx, attempt.simulado.userId);
+  await refreshEngagement(tx, attempt.simulado.userId, new Date(), [studyDay(finishedAt)]);
   return tx.simuladoAttempt.findUniqueOrThrow({ where: { id: attempt.id }, include });
 }
 
@@ -65,24 +82,53 @@ function present(attempt: FullAttempt, correction = false) {
 export function simuladoRoutes(db: PrismaClient): Router {
   const router = Router(); router.use(requireAuth);
   router.post('/simulados', requireCsrf, rateLimit(30, 3600000), asyncRoute(async (req, res) => {
-    const input = simuladoSchema.parse(req.body);
+    const raw = simuladoSchema.parse(req.body);
+    const years = (raw.years ?? [raw.year!]).slice().sort((a, b) => b - a);
+    const preset = examPresets(years[0]).find(p => p.id === raw.preset);
+    const day = raw.preset === 'day1' ? 1 : raw.preset === 'day2' ? 2 : raw.day;
+    const areas = filterAreas({ years, day, areas: preset?.areas ?? raw.areas, language: raw.language });
+    const input = { ...raw, years, day, areas, questionCount: preset?.questionCount ?? raw.questionCount!,
+      durationMin: raw.durationMin ?? preset?.durationMin ?? 20,
+      completeExam: raw.completeExam ?? Boolean(day && preset && years.length === 1) };
+    if (input.completeExam && (!day || years.length !== 1 || input.questionCount !== 90)) {
+      throw new HttpError(400, 'validation_error', 'Prova completa exige um dia, uma única edição e 90 questões.');
+    }
+    if (input.completeExam && (input.subject || input.topics?.length)) {
+      throw new HttpError(400, 'validation_error', 'Um treino por conteúdo não é uma prova completa. Remova o filtro de conteúdo.');
+    }
+    if ((preset || input.completeExam) && areas.includes('LINGUAGENS') && years.some(year => year >= 2010) && input.language === 'none') {
+      throw new HttpError(422, 'language_required', 'Escolha inglês ou espanhol para incluir as questões de Linguagens.');
+    }
     const userId = authenticated(res).user.id;
     const simulado = await db.$transaction(async tx => {
-      const questions = await tx.question.findMany({ where: {
-        provider: 'enem-dev', year: input.year, area: { in: input.areas }, isAvailable: true,
-        language: { in: input.language === 'none' ? ['none'] : ['none', input.language] },
-      } });
+      const questions = await tx.question.findMany({ where: catalogWhere(input), include: { classification: true } });
       if (questions.length < input.questionCount) throw new HttpError(422, 'insufficient_questions',
         `Há ${questions.length} questões disponíveis para estes filtros.`);
-      for (let i = questions.length - 1; i > 0; i--) {
-        const j = randomInt(i + 1); [questions[i], questions[j]] = [questions[j], questions[i]];
+      const quotas = day || preset ? areaQuotas(areas, input.questionCount) : null;
+      if (quotas) for (const { area, required } of quotas) {
+        const count = questions.filter(q => q.area === area).length;
+        if (count < required) throw new HttpError(422, 'insufficient_questions',
+          `São necessárias ${required} questões de ${area}; há ${count} disponíveis para estes filtros.`);
       }
-      const selected = questions.slice(0, input.questionCount);
+      if (input.orderMode === 'official') {
+        questions.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (a.externalIndex ?? 0) - (b.externalIndex ?? 0) || a.id.localeCompare(b.id));
+      } else {
+        for (let i = questions.length - 1; i > 0; i--) {
+          const j = randomInt(i + 1); [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
+      }
+      const counts = new Map<string, number>();
+      const selected = quotas ? questions.filter(q => {
+        const count = counts.get(q.area) ?? 0, required = quotas.find(quota => quota.area === q.area)!.required;
+        if (count >= required) return false;
+        counts.set(q.area, count + 1); return true;
+      }) : questions.slice(0, input.questionCount);
       return tx.simulado.create({ data: {
-        userId, title: input.title, durationMin: input.durationMin, filters: input,
+        userId, title: input.title, durationMin: input.durationMin, filters: JSON.parse(JSON.stringify(input)) as Prisma.InputJsonObject,
         items: { create: selected.map((q, order) => ({
           questionId: q.id, order: order + 1, area: q.area, externalKey: q.externalKey,
           snapshot: contentSchema.parse(q.content), correctKey: q.correctKey, explanation: q.explanation,
+          topicIds: q.classification && ['APPROVED', 'AUTOMATIC'].includes(q.classification.status) ? q.classification.topicIds : [],
         })) },
       }, select: { id: true, title: true, durationMin: true, filters: true, createdAt: true } });
     }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
@@ -116,7 +162,7 @@ export function simuladoRoutes(db: PrismaClient): Router {
       const simulado = await tx.simulado.findUniqueOrThrow({ where: { id }, include: { attempt: true } });
       if (simulado.attempt) throw new HttpError(409, 'already_started', 'Este simulado já foi iniciado. Abra a tentativa existente.');
       const startedAt = new Date();
-      const created = await tx.simuladoAttempt.create({ data: { simuladoId: id, startedAt,
+      const created = await tx.simuladoAttempt.create({ data: { simuladoId: id, startedAt, xpRuleVersion: XP_RULE_VERSION,
         expiresAt: new Date(startedAt.getTime() + simulado.durationMin * 60000) }, include });
       await tx.simulado.update({ where: { id }, data: { startedAt } });
       return created;
