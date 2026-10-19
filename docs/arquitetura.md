@@ -1,5 +1,9 @@
 # Arquitetura do MVP
 
+A interface atual foi reduzida a Questões, Simulados e Meu progresso, com conta secundária. É servida pelo mesmo Express, com `public/studio.css` como única camada de apresentação e `question-content.css` para Markdown. O frontend carrega `app.js`, `learning.js`, `theme.js` e o renderizador de questões, sem scripts de foco, jornada ou comunidade. Não há novo serviço, framework ou pacote frontend.
+
+`src/modules/performance.ts` oferece `/users/me/progress`: XP do ledger e sequência simples de dias com atividade QUESTION, usando `questionStreak` em `src/lib/study-time.ts`. A regra é independente da qualificação/proteção de sequência dos módulos legados. Dados e APIs de foco, engajamento e social são mantidos para compatibilidade, mas o frontend não os consulta. Escopo vigente em [../PRODUCT.md](../PRODUCT.md); contratos em [api.md](api.md).
+
 ## Fluxo de execução
 
 `src/server.ts` valida ambiente, conecta ao PostgreSQL e abre a porta. `src/app.ts` monta Express sem iniciar servidor, permitindo testes HTTP em portas temporárias.
@@ -11,8 +15,13 @@ Rotas → Zod/autenticação → serviço do módulo → Prisma/PostgreSQL. O im
 | `src/config.ts` | Ambiente, origem, porta e diretório persistente de mídias |
 | `src/modules/auth.ts` | Sessões, CSRF, cadastro/login/logout e perfil |
 | `src/modules/questions/` | Contrato normalizado, adaptador ENEM, mídia, importação e consultas |
-| `src/modules/simulados.ts` | Seleção aleatória, snapshot, tentativa, prazo, respostas e correção |
-| `src/modules/performance.ts` | Histórico, estatísticas, XP e ranking |
+| `src/modules/simulados.ts` | Seleção por edição/área/dia, cotas, ordem aleatória/oficial, snapshot, tentativa, prazo, respostas e correção |
+| `src/modules/performance.ts` | Histórico, estatísticas, XP e ranking com patente |
+| `src/modules/gamification.ts` | Configuração única de patentes/distinções, progresso, desbloqueio transacional e backfill |
+| `src/modules/study-sessions.ts` | Sessões de foco, intervalos confirmados, retomada, histórico e resumo de tempo |
+| `src/modules/xp.ts` | Créditos únicos de XP, primeiro acerto, revisão de erro, limites de foco e conciliação histórica |
+| `src/modules/engagement-rules.ts` | Catálogo de missões/marcos e regras puras de questões distintas e sequência |
+| `src/modules/engagement.ts` | Progresso persistente, dias válidos, proteção mensal, calendário e resgate transacional |
 | `src/lib/` e `src/middlewares/` | Erros públicos, validação e limitação de requisições |
 | `public/` | Interface de demonstração sem framework nem regras de correção |
 | `tests/` | Contrato do provedor, mídia, migrations, HTTP e browser |
@@ -24,9 +33,14 @@ Rotas → Zod/autenticação → serviço do módulo → Prisma/PostgreSQL. O im
 - Uma tentativa por simulado. Para estudar novamente, criar outro simulado.
 - Prazo absoluto calculado no servidor. Não há pausa nem extensão pelo frontend.
 - Finalização tardia acontece ao consultar a tentativa/resultado, responder ou finalizar. Não há worker de expiração; histórico e estatísticas contabilizam apenas tentativas já finalizadas.
-- Respostas e finalização obtêm o mesmo bloqueio `FOR UPDATE` da tentativa. O resultado e XP são gravados uma vez em transação. Repetir `finish` retorna o resultado existente.
-- XP = respostas não nulas + 2 × acertos. Não respondidas recebem zero. Totais são derivados das tentativas, sem atualizar os caches legados `User.xp`/`RankingEntry`.
-- Ranking é motivacional: novas tentativas em novos simulados pontuam novamente. Não há anti-fraude nem garantia de avaliação supervisionada.
+- Respostas e finalização obtêm o mesmo bloqueio `FOR UPDATE` da tentativa. Resultado, XP e desbloqueios são gravados em uma transação. O bloqueio adicional do usuário serializa a agregação de tentativas diferentes do mesmo estudante. Repetir `finish` retorna o resultado existente.
+- XP e patente derivam de `XpEvent`: 3 XP por primeiro acerto, 1 XP por revisão correta de um erro após 24h (uma vez/questão) e 1 XP a cada 5 minutos de foco confirmado, até 24 XP/dia. Erros, brancos e repetições de acertos não pontuam. A versão 1 permanece em tentativas antigas; a migration copia seus totais sem recalcular. `User.xp`/`RankingEntry` continuam legados. Distinções existentes não concedem XP extra.
+- O foco usa um intervalo aberto por sessão e uma sessão aberta por aluno, garantidos por índices parciais. Heartbeats de 15s confirmam tempo medido no servidor. Um intervalo sem confirmação por mais de 30s é descartado; a sessão pausa até retomada explícita. Há confirmação de presença a cada 10min. Retomadas sempre abrem um novo intervalo. O cliente pausa ao sair da tela/ocultar a página e não reproduz tempo offline.
+- Bloqueios seguem a ordem entidade → usuário; créditos possuem chave de origem única por aluno. Ranking, perfil e painel usam o mesmo extrato. Esses limites reduzem abuso por repetição; um navegador não comprova aprendizado nem detecta automação sofisticada.
+- Filtros do catálogo e dos simulados compartilham a resolução de áreas por ano/dia. A seleção por dia exige cotas balanceadas; prova completa exige cobertura suficiente de uma única edição.
+- Riscos ficam no localStorage com chave por usuário/tentativa/item; não alteram respostas ou correção.
+- Missões são atualizadas dentro das transações de correção e confirmação de foco. A consulta da jornada também concilia o histórico. Conclusões são preservadas após a virada de período; recompensas só entram no extrato após POST de coleta, sob bloqueio do usuário e origem única. O histórico antigo pode desbloquear marcos/especiais; não recria missões diárias de períodos passados.
+- Sequência deriva de dias de estudo qualificados persistentes e proteções registradas. Presença não qualifica o dia. Uma falta pode ser protegida ao retomar após pelo menos 3 dias, uma vez por mês do dia perdido. Dias protegidos mantêm a continuidade, sem aumentar a quantidade de dias estudados. Sem cron, WebSocket ou serviço adicional. Ver [jornada.md](jornada.md).
 
 ## Segurança
 
