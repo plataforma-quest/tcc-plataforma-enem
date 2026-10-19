@@ -13,6 +13,7 @@ export const contentSchema = z.object({
   .refine(q => q.alternatives.every(a => Boolean(a.text?.trim() || a.file)), 'Alternativa vazia.');
 
 export type QuestionContent = z.infer<typeof contentSchema>;
+export class QuestionReviewError extends Error {}
 export type NormalizedQuestion = {
   externalKey: string; year: number; index: number; language: string;
   area: z.infer<typeof areaSchema>; content: QuestionContent; correctKey: string; sourceUrl: string;

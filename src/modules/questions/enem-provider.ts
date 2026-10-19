@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { HttpError } from '../../lib/http';
 import { letterSchema } from '../../lib/validation';
-import { areaMap, contentSchema, type NormalizedQuestion, type QuestionProvider } from './model';
+import { areaMap, contentSchema, QuestionReviewError, type NormalizedQuestion, type QuestionProvider } from './model';
 
 const languagesSchema = z.array(z.object({ value: z.string() }));
 const examSchema = z.object({ year: z.number().int(), languages: languagesSchema });
@@ -18,27 +18,37 @@ const rawSchema = z.object({
 export class EnemProvider implements QuestionProvider {
   private tail: Promise<unknown> = Promise.resolve();
   private nextRequest = 0;
-  constructor(private request: typeof fetch = fetch, private delayMs = 1100) {}
+  constructor(private request: typeof fetch = fetch, private delayMs = 1100, private retries = 0) {}
 
   private async get(path: string): Promise<unknown> {
     const pending = this.tail.then(async () => {
-      const delay = this.nextRequest - Date.now();
-      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
-      this.nextRequest = Date.now() + this.delayMs;
-      try {
-        const response = await this.request(`https://api.enem.dev/v1${path}`, {
-          signal: AbortSignal.timeout(15000), redirect: 'error',
-        });
-        if (!response.ok) {
-          if (response.status === 429) this.nextRequest = Math.max(this.nextRequest, Date.now() + 10000);
-          throw new HttpError(503, 'provider_unavailable', 'Fonte ENEM indisponível ou limite atingido. Tente mais tarde.');
+      for (let attempt = 0; ; attempt++) {
+        const delay = this.nextRequest - Date.now();
+        if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+        this.nextRequest = Date.now() + this.delayMs;
+        try {
+          const response = await this.request(`https://api.enem.dev/v1${path}`, {
+            signal: AbortSignal.timeout(15000), redirect: 'error',
+          });
+          if (!response.ok) {
+            if (response.status === 404) throw new HttpError(502, 'provider_missing_question', 'Questão não encontrada na fonte ENEM.');
+            if (response.status === 429) {
+              const retryAfter = Number(response.headers.get('Retry-After'));
+              this.nextRequest = Math.max(this.nextRequest, Date.now() + (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 10000));
+            }
+            throw new HttpError(503, 'provider_unavailable', 'Fonte ENEM indisponível ou limite atingido. Tente mais tarde.');
+          }
+          const text = await response.text();
+          if (Buffer.byteLength(text) > 2000000) throw new Error('Oversized provider response');
+          return JSON.parse(text) as unknown;
+        } catch (error) {
+          if (!(error instanceof HttpError && error.status !== 503) && attempt < this.retries) {
+            this.nextRequest = Math.max(this.nextRequest, Date.now() + 1000 * 2 ** attempt);
+            continue;
+          }
+          if (error instanceof HttpError) throw error;
+          throw new HttpError(503, 'provider_unavailable', 'Não foi possível consultar a fonte ENEM.');
         }
-        const text = await response.text();
-        if (Buffer.byteLength(text) > 2000000) throw new Error('Oversized provider response');
-        return JSON.parse(text) as unknown;
-      } catch (error) {
-        if (error instanceof HttpError) throw error;
-        throw new HttpError(503, 'provider_unavailable', 'Não foi possível consultar a fonte ENEM.');
       }
     });
     this.tail = pending.catch(() => undefined);
@@ -58,7 +68,7 @@ export class EnemProvider implements QuestionProvider {
     const query = language ? `?language=${encodeURIComponent(language)}` : '';
     const sourceUrl = `https://api.enem.dev/v1/exams/${year}/questions/${index}${query}`;
     const raw = rawSchema.parse(await this.get(`/exams/${year}/questions/${index}${query}`));
-    if (raw.year !== year || raw.index !== index || raw.language !== language) throw new Error('Provider identity mismatch');
+    if (raw.year !== year || raw.index !== index || raw.language !== language) throw new QuestionReviewError('Provider identity mismatch');
     if (raw.alternatives.filter(a => a.isCorrect).length !== 1 || !raw.alternatives.some(a => a.letter === raw.correctAlternative && a.isCorrect)) {
       throw new Error('Inconsistent answer key');
     }

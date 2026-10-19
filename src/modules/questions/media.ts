@@ -3,16 +3,17 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { QuestionContent } from './model';
 
-const types: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+const types: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp' };
+const imageMarkdown = /!\[[^\]]*\]\((https:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/g;
 const maxBytes = 5 * 1024 * 1024;
 
 export async function archiveMedia(content: QuestionContent, directory: string, request: typeof fetch = fetch): Promise<QuestionContent> {
   const copy: QuestionContent = structuredClone(content);
   const urls = new Set<string>([...copy.files, ...copy.alternatives.flatMap(a => a.file ? [a.file] : [])]);
   for (const text of [copy.context, copy.introduction, ...copy.alternatives.map(a => a.text)]) {
-    for (const match of (text || '').matchAll(/!\[[^\]]*\]\((https:\/\/[^\s)]+)\)/g)) urls.add(match[1]);
+    for (const match of (text || '').matchAll(imageMarkdown)) urls.add(match[1]);
     // Reject image syntax we cannot preserve safely rather than storing external dependencies.
-    const remaining = (text || '').replace(/!\[[^\]]*\]\((https:\/\/[^\s)]+)\)/g, '');
+    const remaining = (text || '').replace(imageMarkdown, '');
     if (/!\[|<img\b|<svg\b/i.test(remaining)) throw new Error('Unsupported image markup');
   }
   if (urls.size > 12) throw new Error('Too many media files');
@@ -41,6 +42,7 @@ export async function archiveMedia(content: QuestionContent, directory: string, 
     const valid = extension === 'png' ? bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
       : extension === 'jpg' ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
       : extension === 'webp' ? bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
+      : extension === 'bmp' ? bytes.length >= 26 && bytes.toString('ascii', 0, 2) === 'BM'
       : /^GIF8[79]a$/.test(bytes.toString('ascii', 0, 6));
     if (!valid) throw new Error('Invalid image signature');
     const filename = `${createHash('sha256').update(bytes).digest('hex')}.${extension}`;
@@ -53,7 +55,7 @@ export async function archiveMedia(content: QuestionContent, directory: string, 
     replacements.set(raw, `/media/${filename}`);
   }
   const replace = (text: string | null) => {
-    let result = text;
+    let result = text?.replace(imageMarkdown, (_match, source: string) => `![](${source})`) ?? null;
     for (const [source, local] of replacements) result = result?.split(source).join(local) ?? null;
     return result;
   };
