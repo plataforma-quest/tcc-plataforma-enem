@@ -1,23 +1,26 @@
-# Noesis — Plataforma de preparação para o ENEM
+# Noesis
 
-MVP do TCC — ETEC Abdias do Nascimento, 2026. Backend Node.js/TypeScript, Express 4, Prisma 6 e PostgreSQL, com interface responsiva de demonstração servida pelo próprio backend.
+Plataforma de estudo para o ENEM, desenvolvida como trabalho de conclusão de curso na ETEC Abdias do Nascimento em 2026.
 
-## O que está disponível
+O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem três telas: Questões, Simulados e Meu progresso.
 
-- **Questões:** entrada direta após login, filtros recolhidos por padrão, uma questão por vez, correção imediata e revisão dos erros. Sem avaliações ou tarefas adicionais após responder.
-- **Simulados:** configuração em uma tela, provas por área/dia ou personalizadas, até 90 questões e 330 minutos. Salvamento automático, retomada, riscos persistidos, mapa opcional e correção após finalizar.
-- **Meu progresso:** respostas, acertos, desempenho por área/disciplinas e apenas XP, nível e sequência como incentivo. Uma questão respondida no dia mantém a sequência; simulados contam ao finalizar, no horário de Brasília.
-- Conta simples com nome/e-mail/saída e curadoria restrita a administradores. Classificação automática e revisão: [docs/conteudos.md](docs/conteudos.md).
-- Markdown e imagens locais, snapshots históricos, temas claro/escuro e navegação direta em desktop/celular. Visual Noesis branco/preto/azul inspirado em ITSUA, com menos ornamentos e fontes locais. Sistema: [DESIGN.md](DESIGN.md).
-- Foco, comunidade, ranking, missões, medalhas, metas e coleta de recompensas foram retirados do frontend. Dados e APIs anteriores são preservados por compatibilidade; documentos dessas etapas são históricos. Escopo atual: [PRODUCT.md](PRODUCT.md).
+## O que dá para fazer
 
-O escopo atual é voltado a estudantes, sem cadastro por professores, salas virtuais ou editor de questões. A correção utiliza acertos, sem TRI. Os resultados exibem o gabarito; a fonte inicial não fornece resoluções comentadas.
+Questões. Depois do login, o estudante filtra por área, disciplina ou conteúdo e responde uma questão por vez, com correção na hora. Em seguida pode revisar o que errou. Não existe tarefa nem avaliação extra depois de responder.
 
-## Começar sem Docker — recomendado para demonstração
+Simulados. A prova é montada em uma tela só, por área, por dia ou com uma configuração própria, indo até 90 questões e 330 minutos. O trabalho fica salvo enquanto ele responde, dá para fechar e continuar depois, e a correção aparece quando a prova termina.
 
-Pré-requisitos: **Node.js 22+**, npm e internet para instalar dependências/importar questões. O PostgreSQL incluído é exclusivo de desenvolvimento (binários obtidos pelo pacote `embedded-postgres`).
+Meu progresso. Mostra respostas, acertos, desempenho por área e disciplina, e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem apenas como incentivo.
 
-Na raiz do projeto:
+A conta guarda nome, e-mail e saída. O visual tem tema claro e escuro, fontes locais e as imagens das questões, e funciona no computador e no celular. A correção conta acertos, sem TRI, e o gabarito aparece no resultado.
+
+Funções como foco, comunidade, ranking, missões e medalhas saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade, e os documentos que falam delas são históricos. O escopo atual está em [PRODUCT.md](PRODUCT.md) e as decisões de visual em [DESIGN.md](DESIGN.md).
+
+## Como rodar
+
+Você precisa de Node.js 22 ou mais recente, npm e internet para instalar as dependências e importar as questões. Não precisa de Docker nem de um PostgreSQL instalado, porque o projeto sobe um PostgreSQL embutido para desenvolvimento.
+
+No primeiro terminal, na raiz do projeto:
 
 ```sh
 npm ci
@@ -25,9 +28,9 @@ npm run env:init
 npm run db:local
 ```
 
-Mantenha esse terminal aberto. `env:init` gera uma senha aleatória em `.env`, sem exibi-la e sem sobrescrever um arquivo existente. O banco fica em `storage/postgres/`, persiste entre execuções e aceita conexões somente em loopback. Ctrl+C encerra o processo sem remover os dados. Uma segunda execução recusa uma porta já ocupada.
+Deixe esse terminal aberto. O `env:init` cria uma senha aleatória no `.env` sem mostrar na tela e sem sobrescrever um arquivo que já exista. O banco fica em `storage/postgres/`, mantém os dados entre execuções e só aceita conexões da própria máquina. Use Ctrl+C para encerrar, sem apagar nada. Se a porta já estiver em uso, o comando avisa e para.
 
-**Em outro terminal**, na mesma pasta:
+No segundo terminal, na mesma pasta:
 
 ```sh
 npm run db:generate
@@ -36,55 +39,53 @@ npm run questions:import -- --year 2023 --limit 40 --language ingles
 npm run dev
 ```
 
-Acesse **http://localhost:3333** e crie sua conta. O importador procura uma amostra distribuída entre as quatro áreas, rejeita registros inválidos e respeita o limite externo. Pode levar alguns minutos. Uma reimportação atualiza o catálogo sem duplicar identidades nem alterar simulados existentes.
+Depois abra http://localhost:3333 e crie sua conta. A importação traz uma amostra das quatro áreas e pode levar alguns minutos. Se você importar de novo, o catálogo é atualizado sem duplicar questões e sem mexer nos simulados que já existem.
 
-Se o catálogo estiver vazio, siga a importação abaixo. A interface mostra a disponibilidade por filtro; quantidades acima do disponível também são rejeitadas pelo servidor com HTTP 422.
-
-### Importar todos os anos e idiomas
+## Importar o catálogo inteiro
 
 ```sh
 npm run questions:import -- --all
 ```
 
-O comando descobre os anos disponíveis, inclui inglês e espanhol sem duplicar questões comuns e retoma pulando registros válidos com mídias locais presentes. Pela API, a importação respeita 1,1 segundo entre chamadas e pode levar cerca de uma hora. Falhas transitórias têm até três novas tentativas; indisponibilidade persistente interrompe o comando. Execute novamente para retomar. `--all --refresh` revalida e atualiza todos os registros.
+O comando descobre os anos disponíveis e inclui inglês e espanhol sem duplicar questões comuns. Ele pula o que já está salvo, então pode ser rodado de novo para continuar de onde parou. Pela rede, respeita 1,1 segundo entre chamadas e pode levar cerca de uma hora, com até três tentativas quando a conexão falha. Se quiser revalidar tudo o que já existe, acrescente `--refresh`.
 
-Para importar mais rápido, use o acervo bruto recomendado pela própria [documentação ENEM.dev](https://docs.enem.dev/rate-limits):
+Para importar muito mais rápido, baixe o acervo bruto recomendado pela [documentação da ENEM.dev](https://docs.enem.dev/rate-limits) e aponte o importador para ele:
 
 ```sh
 git clone --depth 1 https://github.com/yunger7/enem-api.git storage/enem-source
 npm run questions:import -- --all --source-dir storage/enem-source/public
 ```
 
-Esse modo usa os mesmos validadores e arquivamento de mídia, sem chamadas de rede durante a importação. `storage/enem-source` é uma cópia local ignorada pelo Git; para atualizá-la, execute `git -C storage/enem-source pull --ff-only` antes de reimportar.
+Nesse modo não há chamada de rede durante a importação, e os mesmos validadores e o mesmo arquivamento de mídia são usados. A pasta `storage/enem-source` é ignorada pelo Git. Para atualizá-la, rode `git -C storage/enem-source pull --ff-only` antes de importar de novo.
 
-Também é possível escolher intervalo e idioma: `npm run questions:import -- --from-year 2009 --to-year 2023 --language all --source-dir storage/enem-source/public`. Use `ingles`, `espanhol` ou `none` para restringir o idioma. Em intervalos, anos sem o idioma estrangeiro escolhido mantêm apenas questões comuns.
-
-O progresso, a versão da fonte e as falhas por ano ficam em `storage/import-report.json`. A revalidação de 12/10/2026 percorreu **2.757 referências de 2009–2023: 2.637 disponíveis, 13 rejeitadas e 107 pendentes de revisão**, incluindo variantes de idioma. Pendências incluem metadados inconsistentes e áreas que destoam do bloco de 45; ficam fora dos simulados pontuados. A análise de área é uma heurística conservadora, sem reclassificação automática. Os dados e as imagens ficam no banco e em `storage/media`, não no Git.
-
-Em **Simulados → Novo simulado**, escolha uma área, um dia ou uma combinação, ajuste quantidade/tempo e inicie na mesma tela. Edição, conteúdo, idioma, nome e ordem ficam em “Personalizar conteúdo e edição”. A disponibilidade é conferida antes de iniciar. Para estudar sem cronômetro, use **Questões**; para retomar uma prova ou rever resultados, **Simulados**.
-
-Os dias têm 90 questões, com 45 por área; até 2016, dia 1 reúne Humanas/Natureza e dia 2 Linguagens/Matemática. De 2017 em diante, dia 1 reúne Linguagens/Humanas e dia 2 Natureza/Matemática. A redação não está incluída. Uma seleção de dia com 90 questões e uma única edição exige cobertura para prova completa, sem redução silenciosa. Para estudar com menos itens, ajuste a quantidade.
-
-### Reconhecer conquistas do histórico — manutenção legada
+Também dá para escolher um intervalo de anos e um idioma:
 
 ```sh
-npm run achievements:backfill
+npm run questions:import -- --from-year 2009 --to-year 2023 --language all --source-dir storage/enem-source/public
 ```
 
-O job é idempotente e preserva registros históricos; conquistas não fazem parte da interface simplificada. XP e níveis continuam usando o extrato `XpEvent`, incluindo os créditos históricos, sem cache legado. Não é necessário executar esse job para estudar.
+O idioma aceita `ingles`, `espanhol`, `none` ou `all`. Em um intervalo, os anos sem a língua estrangeira escolhida ficam apenas com as questões comuns.
 
-### Com Docker ou PostgreSQL já instalado
+O relatório da importação fica em `storage/import-report.json`, com o progresso, a versão da fonte e as falhas por ano. Na revalidação de 12/10/2026 foram percorridas 2.757 referências de 2009 a 2023: 2.637 ficaram disponíveis, 13 foram rejeitadas e 107 ficaram pendentes de revisão. As questões e as imagens ficam no banco e em `storage/media`, fora do Git.
 
-Alternativa ao `db:local`:
+## Sobre os simulados
+
+Cada dia de prova tem 90 questões, 45 por área. Até 2016, o dia 1 reúne Ciências Humanas e Ciências da Natureza, e o dia 2 reúne Linguagens e Matemática. A partir de 2017, o dia 1 passa a reunir Linguagens e Ciências Humanas, e o dia 2 fica com Ciências da Natureza e Matemática. A redação não faz parte do projeto.
+
+Ao escolher um dia completo com uma edição só, o sistema exige que existam questões suficientes para a prova inteira e não reduz a quantidade sozinho. Para treinar com menos itens, diminua a quantidade na tela inicial.
+
+## Usar Docker ou um PostgreSQL já instalado
+
+Se você preferir um banco que já tem, troque o `db:local` por:
 
 ```sh
 npm run env:init
 docker compose up -d --wait db
 ```
 
-Depois siga geração, migrations, importação e servidor acima. **Não execute Docker e db:local na mesma porta.** Para banco próprio, configure `.env` a partir de `.env.example`, utilizando PostgreSQL com encoding UTF8. A migration é aditiva; se houver dados antigos, leia [banco-de-dados.md](docs/banco-de-dados.md) antes de aplicar.
+Depois siga os mesmos passos de geração, migrations, importação e servidor. Não rode o Docker e o `db:local` na mesma porta ao mesmo tempo. Para um banco próprio, configure o `.env` a partir do `.env.example` e use PostgreSQL com encoding UTF8. As migrations são aditivas, e se já houver dados antigos vale ler [banco-de-dados.md](docs/banco-de-dados.md) antes de aplicar.
 
-### Verificações
+## Verificações
 
 ```sh
 npm run typecheck
@@ -94,37 +95,39 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-`npm test` executa testes sem rede externa; os testes PostgreSQL são pulados quando `TEST_DATABASE_URL` não está definida. `test:integration` aplica migrations e executa a integração obrigatoriamente em um banco separado `_test`, criado pelo `db:local`. Por padrão deriva esse nome da `.env` em desenvolvimento. Veja [testes.md](docs/testes.md).
+O `npm test` roda sem acessar a internet e pula os testes de PostgreSQL quando a variável `TEST_DATABASE_URL` não está definida. O `test:integration` aplica as migrations e roda tudo em um banco separado, com o sufixo `_test`, que o `db:local` já cria. Veja [testes.md](docs/testes.md).
 
-`GET /health` deve retornar `{ "status": "ok", "database": "connected" }`. Apenas o log de startup não substitui esse teste.
+Para saber se o servidor subiu de verdade, a rota `GET /health` responde `{ "status": "ok", "database": "connected" }`. Olhar só o log de inicialização não basta.
 
-### Build
+## Build
 
 ```sh
 npm run build
 npm start
 ```
 
-O build gera `dist/`; mantenha também `public/` para servir a interface. `npm run dev` não verifica tipos. `npm run prisma:studio` abre o banco.
+O build gera a pasta `dist/`, e a pasta `public/` também precisa existir para servir a interface. O modo de desenvolvimento não verifica tipos, então use `npm run typecheck` ao alterar o código. O `npm run prisma:studio` abre o banco em uma interface visual.
+
+Existe ainda o `npm run achievements:backfill`, que reconhece conquistas de dados antigos. Ele é idempotente e não é necessário para estudar, porque as conquistas não aparecem mais na interface.
 
 ## Documentação
 
 - [Arquitetura e segurança](docs/arquitetura.md)
-- [Banco e DER](docs/banco-de-dados.md)
+- [Banco de dados e DER](docs/banco-de-dados.md)
 - [Contrato da API e exemplos](docs/api.md)
 - [Integrações externas](docs/integracoes-externas.md)
+- [Classificação e curadoria de conteúdos](docs/conteudos.md)
+- [Qualidade do catálogo](docs/qualidade-catalogo.md)
+- [XP, níveis e estudo](docs/estudo-e-xp.md)
 - [Roadmap, escopo e pendências](docs/roadmap.md)
 - [Testes e resultados verificados](docs/testes.md)
 
-## Desenvolvimento em equipe
+## Como trabalhar no projeto
 
-A branch `main` reúne as versões estáveis. Desenvolva funcionalidades em branches `feat/nome-da-funcionalidade` e correções em `fix/nome-do-problema`. Abra um pull request para `main`, descreva as mudanças e registre as verificações executadas antes de integrar.
+A branch `main` guarda as versões estáveis. Crie uma branch `feat/nome-da-funcionalidade` para novidades e `fix/nome-do-problema` para correções, e abra um pull request para a `main` explicando o que mudou e quais verificações você rodou.
+
+Nunca versione o `.env`, a pasta `storage/`, credenciais ou dados de usuários. Em produção, use um PostgreSQL administrado, HTTPS e um armazenamento de mídias que não se perca. O PostgreSQL embutido serve apenas para desenvolvimento.
 
 ## Equipe
 
-- Pedro Henrique
-- Raphael Delfino
-- Ryan Wallace
-- Thiago Rodrigues
-
-Não versionar `.env`, `storage/`, credenciais ou dados de usuários. Em produção use PostgreSQL administrado, HTTPS e armazenamento persistente de mídias; não execute o PostgreSQL embutido de desenvolvimento.
+Pedro Henrique, Raphael Delfino, Ryan Wallace e Thiago Rodrigues.
