@@ -27,3 +27,26 @@ prisma/migrations/dev.db*
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Ferramentas locais de agentes de IA: estado de máquina, não do projeto
+.opencode/
+.agents/
+skills-lock.json
+
+# Impeccable: estado local e evidências de revisão. Só a superfície citada
+# por DESIGN.md é versionada; design.json e capturas ficam locais.
+.impeccable/*
+!.impeccable/surfaces/
+
+# Arte de telas aposentadas (perfil/social e tipografia antiga).
+# Mantida no disco para referência; não entra no repositório.
+public/assets/avatars/
+public/assets/noesis-mark.svg
+public/assets/noesis-discovery.svg
+public/assets/academy-banner.svg
+public/assets/fonts/ubuntu-*.woff2
+public/assets/fonts/source-sans-pro-*.woff2
+public/assets/fonts/UBUNTU-LICENCE.txt
+public/assets/fonts/SOURCE-SANS-LICENCE.md
+public/assets/fonts/manifest.json
+public/assets/fonts/README.md
