@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { Prisma, type PrismaClient } from '@prisma/client';
-import { z } from 'zod';
 import { asyncRoute } from '../lib/http';
 import { paginationSchema } from '../lib/validation';
 import { authenticated, requireAuth } from './auth';
@@ -81,20 +80,6 @@ export function performanceRoutes(db: PrismaClient, clock: () => Date = () => ne
     const userId = authenticated(res).user.id; await backfillXp(db, userId);
     const result = await db.xpEvent.aggregate({ where: { userId }, _sum: { amount: true } });
     res.json({ xp: result._sum.amount || 0, rule: XP_RULE });
-  }));
-  router.get('/ranking', asyncRoute(async (req, res) => {
-    const input = paginationSchema.extend({ pageSize: z.coerce.number().int().min(1).max(50).default(10) }).parse(req.query);
-    const offset = (input.page - 1) * input.pageSize;
-    // All sources use the same credit ledger; legacy User.xp/RankingEntry stay unused.
-    const ranking = await db.$queryRaw<{ name: string; xp: number; position: number }[]>`
-      SELECT u."name", SUM(a."amount")::int AS xp,
-        ROW_NUMBER() OVER (ORDER BY SUM(a."amount") DESC, u."createdAt", u."id")::int AS position
-      FROM "users" u JOIN "xp_events" a ON a."userId" = u."id"
-      JOIN "social_profiles" p ON p."userId" = u.id AND p.visibility = 'PUBLIC' AND p."shareXp" = true
-      WHERE u."role" = 'STUDENT' GROUP BY u."id"
-      ORDER BY SUM(a."amount") DESC, u."createdAt", u."id"
-      LIMIT ${input.pageSize} OFFSET ${offset}`;
-    res.json({ ranking: ranking.map(row => ({ ...row, patent: academicRank(row.xp) })), ...input });
   }));
   return router;
 }

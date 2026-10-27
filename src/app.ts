@@ -15,6 +15,7 @@ import { studySessionRoutes } from './modules/study-sessions';
 import { engagementRoutes } from './modules/engagement';
 import { learningRoutes } from './modules/learning';
 import { socialRoutes } from './modules/social';
+import { rankingRoutes } from './modules/ranking';
 
 export function createApp(db: PrismaClient, config: AppConfig, options: { now?: () => Date } = {}) {
   const app = express();
@@ -35,7 +36,7 @@ export function createApp(db: PrismaClient, config: AppConfig, options: { now?: 
   }));
   app.use('/api/v1', (_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); },
     rateLimit(300, 60000), originProtection(config), express.json({ limit: '16kb' }), authMiddleware(db));
-  app.use('/api/v1', authRoutes(db, config), questionRoutes(db), classificationRoutes(db), performanceRoutes(db, options.now), gamificationRoutes(db), simuladoRoutes(db), studySessionRoutes(db, options.now), engagementRoutes(db, options.now), learningRoutes(db, options.now), socialRoutes(db));
+  app.use('/api/v1', authRoutes(db, config), questionRoutes(db), classificationRoutes(db), performanceRoutes(db, options.now), rankingRoutes(db, options.now), gamificationRoutes(db), simuladoRoutes(db), studySessionRoutes(db, options.now), engagementRoutes(db, options.now), learningRoutes(db, options.now), socialRoutes(db));
   app.use('/media', express.static(config.mediaDir, { dotfiles: 'deny', immutable: true, maxAge: '1y', index: false }));
   app.get('/vendor/markdown-it.js', (_req, res) => { res.sendFile(path.join(path.dirname(require.resolve('markdown-it')), 'browser/markdown-it.umd.min.js')); });
   app.use(express.static(path.resolve(__dirname, '../public'), { dotfiles: 'deny', index: 'index.html' }));

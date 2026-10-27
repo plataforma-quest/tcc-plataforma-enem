@@ -10,9 +10,11 @@ let browseReview = false, reviewSolved = false;
 let availabilityVersion = 0, availabilityTimer;
 let navigationVersion = 0;
 let progressVersion = 0;
+let rankingPage = 1, rankingPeriod = 'all', rankingVersion = 0, rankingSettings = null;
+let rankingChanging = false;
 let taxonomy = [], reviewPage = 1, reviewTotal = 0, reviewQuestion = null, reviewVersion = 0;
-const paths = { study: 'estudar', questions: 'questoes', simulados: 'simulados', history: 'historico', profile: 'perfil', attempt: 'prova', result: 'resultado', review: 'revisao' };
-const pageNames = { study: 'Novo simulado', questions: 'Questões', simulados: 'Simulados', history: 'Meu progresso', profile: 'Minha conta', attempt: 'Simulado em andamento', result: 'Resultado', review: 'Revisar conteúdos' };
+const paths = { study: 'estudar', questions: 'questoes', simulados: 'simulados', history: 'historico', ranking: 'ranking', profile: 'perfil', attempt: 'prova', result: 'resultado', review: 'revisao' };
+const pageNames = { study: 'Novo simulado', questions: 'Questões', simulados: 'Simulados', history: 'Meu progresso', ranking: 'Ranking', profile: 'Minha conta', attempt: 'Simulado em andamento', result: 'Resultado', review: 'Revisar conteúdos' };
 function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
 function notice(text, error = false) {
   const message = element('span', text), dismiss = element('button', undefined, 'notice-dismiss');
@@ -47,6 +49,10 @@ function showSession() {
   if (!session?.user.canReviewQuestions) { $('review').hidden = true; $('review-question').replaceChildren(); $('review-form').hidden = true; reviewQuestion = null; reviewVersion++; }
   if (session) { $('profile-name').value = session.user.name; $('profile-email').textContent = session.user.email; }
   else {
+    rankingVersion++; rankingSettings = null; rankingPage = 1; rankingPeriod = 'all';
+    $('ranking-rows').replaceChildren(); $('ranking-own').hidden = true; $('ranking-results').hidden = true;
+    $('ranking-status').textContent = ''; $('ranking-pagination').hidden = true; $('ranking-retry').hidden = true;
+    $('ranking-participation').disabled = true;
     clearInterval(countdown); progressVersion++; currentAttempt = null; currentResult = null; browseReview = false; browseQuery = null; browseVersion++;
     $('question-list').replaceChildren(); $('question-browser').hidden = true; $('study-streak').textContent = '';
     $('continue-study').hidden = true; $('profile-form').reset(); $('profile-email').textContent = '';
@@ -399,6 +405,7 @@ async function browse(page = 1) {
 async function route() {
   if (!session) return;
   const token = ++navigationVersion;
+  rankingVersion++;
   const [slug, id] = location.hash.replace(/^#\/?/, '').split('/');
   let view = Object.keys(paths).find(key => paths[key] === slug) || 'questions';
   if (view === 'review' && !session.user.canReviewQuestions) view = 'questions';
@@ -416,7 +423,59 @@ async function route() {
   }
   if (view === 'simulados') await loadSimulados();
   if (view === 'history') await loadProgress();
+  if (view === 'ranking') { rankingPage = 1; await loadRanking(); }
   if (view === 'review') { reviewPage = 1; await loadReview(); }
+}
+function renderRankingConsent() {
+  const button = $('ranking-participation');
+  button.disabled = rankingChanging || !rankingSettings?.eligible;
+  button.textContent = !rankingSettings?.eligible ? 'Exclusivo para estudantes' : rankingSettings.participating ? 'Sair do ranking' : 'Participar dos rankings';
+  button.classList.toggle('secondary', Boolean(rankingSettings?.participating));
+  $('ranking-consent-text').textContent = !rankingSettings?.eligible ? 'Você pode consultar a classificação. A participação é exclusiva para contas de estudante.' : rankingSettings.participating
+    ? 'Você participa dos rankings geral e semanal. Pode sair quando quiser, sem perder seu progresso.'
+    : 'Você está fora dos rankings. Ao participar, seu perfil fica público e compartilha seu nome, XP e nível.';
+}
+async function loadRanking() {
+  const version = ++rankingVersion, navigation = navigationVersion;
+  $('ranking-results').hidden = true; $('ranking-pagination').hidden = true; $('ranking-own').hidden = true; $('ranking-retry').hidden = true;
+  $('ranking-status').textContent = 'Carregando ranking…'; $('ranking-results').setAttribute('aria-busy', 'true');
+  $('ranking-participation').disabled = true; $('ranking-refresh').disabled = true;
+  for (const period of ['all', 'week']) $('ranking-' + period).setAttribute('aria-pressed', String(period === rankingPeriod));
+  try {
+    const [settings, data] = await Promise.all([api('/users/me/ranking'), api(`/ranking?period=${rankingPeriod}&page=${rankingPage}&pageSize=10`)]);
+    if (version !== rankingVersion || navigation !== navigationVersion || !session) return;
+    rankingSettings = settings; renderRankingConsent();
+    if (rankingPage > Math.max(1, Math.ceil(data.total / data.pageSize))) { rankingPage = Math.max(1, Math.ceil(data.total / data.pageSize)); await loadRanking(); return; }
+    const number = value => value.toLocaleString('pt-BR');
+    const date = day => new Date(day + 'T12:00:00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: data.timeZone });
+    $('ranking-period').textContent = rankingPeriod === 'week' ? `Semana de ${date(data.weekStart)} a ${date(data.weekEnd)} · horário de Brasília` : 'XP acumulado desde o início · atualização ao abrir ou atualizar o ranking';
+    $('ranking-caption').textContent = rankingPeriod === 'week' ? 'Classificação por XP ganho nesta semana' : 'Classificação geral por XP acumulado';
+    $('ranking-rows').replaceChildren(...data.ranking.map(student => {
+      const row = element('tr'); if (student.isMe) row.className = 'ranking-is-me';
+      const position = element('td', `${number(student.position)}º`, 'ranking-position');
+      const identity = element('th'); identity.scope = 'row';
+      identity.append(element('span', student.name, 'ranking-name'));
+      if (student.isMe) identity.append(element('span', 'Você', 'ranking-you'));
+      identity.append(element('span', student.patent.title, 'ranking-level'));
+      row.append(position, identity, element('td', number(student.xp), 'ranking-xp')); return row;
+    }));
+    $('ranking-results').hidden = !data.total;
+    $('ranking-status').textContent = data.total ? `${number(data.total)} ${data.total === 1 ? 'estudante participando' : 'estudantes participando'}.` : 'Ainda não há participantes. Você pode ser a primeira pessoa a entrar; não é preciso ter XP para começar.';
+    if (data.me) {
+      $('ranking-own').textContent = `Sua posição: ${number(data.me.position)}º de ${number(data.total)} · ${number(data.me.xp)} XP ${rankingPeriod === 'week' ? 'nesta semana' : 'no total'}`;
+      $('ranking-own').hidden = false;
+    }
+    $('ranking-pagination').hidden = data.total <= data.pageSize;
+    $('ranking-page').textContent = `Página ${data.page} de ${Math.max(1, Math.ceil(data.total / data.pageSize))}`;
+    $('ranking-previous').disabled = data.page <= 1; $('ranking-next').disabled = data.page * data.pageSize >= data.total;
+  } catch (error) {
+    if (version !== rankingVersion || navigation !== navigationVersion || !session) return;
+    rankingSettings = null; $('ranking-consent-text').textContent = 'Não foi possível consultar sua participação. Tente novamente.';
+    $('ranking-participation').textContent = 'Indisponível';
+    $('ranking-status').textContent = 'Não foi possível carregar o ranking. Tente novamente.'; $('ranking-retry').hidden = false;
+  } finally {
+    if (version === rankingVersion && navigation === navigationVersion) { $('ranking-refresh').disabled = false; $('ranking-results').removeAttribute('aria-busy'); }
+  }
 }
 async function loadReview() {
   const version = ++reviewVersion; reviewQuestion = null; $('review-form').hidden = true;
@@ -477,6 +536,22 @@ $('logout').addEventListener('click', run(() => busy($('logout'), async () => {
   await api('/auth/logout', 'POST', {}); session = null; navigationVersion++; history.replaceState(null, '', '/'); authTab('login'); showSession(); notice('Você saiu da conta. Até o próximo treino!');
 })));
 $('profile-form').addEventListener('submit', run(event => busy(event.submitter, async () => { session.user = await api('/users/me', 'PATCH', { name: $('profile-name').value }); showSession(); notice('Nome atualizado.'); })));
+$('ranking-participation').addEventListener('click', run(async () => {
+  if (rankingChanging || !rankingSettings?.eligible) return;
+  rankingChanging = true;
+  try { await busy($('ranking-participation'), async () => {
+  const participating = !rankingSettings.participating, navigation = navigationVersion;
+  await api('/users/me/ranking', 'PUT', { participating });
+  if (navigation !== navigationVersion || !session) return;
+  rankingPage = 1; await loadRanking();
+  if (navigation === navigationVersion && session) notice(participating ? 'Você entrou nos rankings geral e semanal.' : 'Você saiu dos rankings. Seu XP e progresso foram mantidos.');
+  }); } finally { rankingChanging = false; if (rankingSettings && session) renderRankingConsent(); else $('ranking-participation').disabled = true; }
+}));
+for (const period of ['all', 'week']) $('ranking-' + period).addEventListener('click', run(async () => { rankingPeriod = period; rankingPage = 1; await loadRanking(); }));
+for (const id of ['ranking-refresh', 'ranking-retry']) $(id).addEventListener('click', run(loadRanking));
+for (const [id, delta] of [['ranking-previous', -1], ['ranking-next', 1]]) $(id).addEventListener('click', run(async () => {
+  rankingPage = Math.max(1, rankingPage + delta); await loadRanking();
+}));
 $('simulado-form').addEventListener('submit', run(async event => {
   if (!validStudy() || $('create-simulado').dataset.ready !== 'true') return;
   const button = $('create-simulado'), values = Object.fromEntries(new FormData($('simulado-form'))), token = navigationVersion;

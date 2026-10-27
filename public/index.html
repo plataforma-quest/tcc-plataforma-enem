@@ -24,6 +24,7 @@
       <a href="#/questoes" data-view="questions">Questões</a>
       <a href="#/simulados" data-view="simulados">Simulados</a>
       <a href="#/historico" data-view="history">Meu progresso</a>
+      <a href="#/ranking" data-view="ranking">Ranking</a>
     </nav>
     <div class="header-actions">
       <a id="account-link" href="#/perfil" aria-label="Minha conta" hidden><svg aria-hidden="true"><use href="/assets/interface.svg#user"></use></svg><span>Conta</span></a>
@@ -84,6 +85,21 @@
         <details class="progress-details"><summary>Ver desempenho por disciplina</summary><div id="subject-stats"></div></details>
         <p class="field-help">XP é um incentivo ao estudo, não uma nota do ENEM. Uma questão respondida no dia mantém a sequência; simulados contam ao finalizar. Horário de Brasília.</p>
         <a href="#/questoes" class="button secondary">Continuar praticando</a>
+      </section>
+      <section id="ranking" class="view" hidden>
+        <div class="page-heading"><div><h1>Seu estudo também inspira.</h1><p>Veja quem está praticando e acompanhe sua posição por XP.</p></div><a class="button secondary" href="#/questoes">Continuar estudando</a></div>
+        <div class="ranking-consent">
+          <div><h2>Você escolhe participar.</h2><p id="ranking-consent-text">Carregando sua preferência…</p></div>
+          <button id="ranking-participation" type="button" disabled>Carregando…</button>
+        </div>
+        <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>Participar torna seu perfil público e compartilha seu nome, XP e nível. Seu e-mail e suas respostas não aparecem no ranking. Preferências anteriores de compartilhamento do perfil continuam valendo. Ao sair, você deixa os dois rankings, sem perder XP.</p><p>Todos os participantes entram, mesmo com 0 XP. Em caso de empate, a conta mais antiga aparece primeiro; persistindo o empate, usamos o identificador da conta. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
+        <div class="ranking-toolbar"><div class="quick-options" role="group" aria-label="Período do ranking"><button id="ranking-all" class="text-button" type="button" aria-pressed="true">Geral</button><button id="ranking-week" class="text-button" type="button" aria-pressed="false">Esta semana</button></div><button id="ranking-refresh" class="text-button" type="button">Atualizar ranking</button></div>
+        <p id="ranking-period" class="field-help"></p>
+        <p id="ranking-own" class="ranking-own" hidden></p>
+        <p id="ranking-status" role="status" aria-live="polite"></p>
+        <button id="ranking-retry" class="secondary" type="button" hidden>Tentar novamente</button>
+        <div id="ranking-results" hidden><table class="ranking-table"><caption id="ranking-caption">Classificação geral por XP</caption><thead><tr><th scope="col">Posição</th><th scope="col">Estudante</th><th scope="col">XP</th></tr></thead><tbody id="ranking-rows"></tbody></table></div>
+        <div id="ranking-pagination" class="question-navigation" hidden><button id="ranking-previous" class="secondary" type="button">← Anterior</button><span id="ranking-page"></span><button id="ranking-next" class="secondary" type="button">Próxima →</button></div>
       </section>
       <section id="profile" class="view narrow-view" hidden>
         <div class="page-heading"><div><h1>Minha conta</h1><p id="profile-email" class="muted"></p></div></div>

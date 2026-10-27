@@ -9,7 +9,7 @@ web
 Estudantes que se preparam para o ENEM, no computador e no celular. Público e escopo confirmados pelo responsável pelo projeto.
 
 ## Product Purpose
-Permitir que o estudante resolva questões do ENEM, faça simulados e acompanhe sua evolução com clareza. O usuário confirmou a redução do produto a três áreas: Questões, Simulados e Meu progresso; conta em acesso secundário.
+Permitir que o estudante resolva questões do ENEM, faça simulados e acompanhe sua evolução com clareza. Áreas: Questões, Simulados, Meu progresso e, por novo pedido explícito, Ranking; conta em acesso secundário.
 
 ## Operating Context
 Aplicação em português brasileiro, servida pelo próprio Express. Após entrar, o estudante chega diretamente às questões. Pode filtrar por área/conteúdo, responder, conferir a correção, revisar erros, criar um simulado em um único formulário ou retomar uma prova. Datas de estudo usam o horário de Brasília.
@@ -18,7 +18,8 @@ Aplicação em português brasileiro, servida pelo próprio Express. Após entra
 - Catálogo local importado da ENEM.dev, com imagens arquivadas e classificação por disciplina e conteúdo.
 - Simulados com snapshots históricos, salvamento automático e correção por acertos, sem TRI.
 - Gamificação confirmada: somente XP, nível e sequência, com crédito automático. Uma questão respondida no dia mantém a sequência; simulados contam após finalizar. Não contar visitas, foco ou dias protegidos. Sem tarefas de coleta.
-- Timer de foco, painel inicial, missões, medalhas, comunidade, ranking, metas e personalização extensa foram retirados da experiência do estudante por solicitação do usuário. Não reintroduzir sem pedido explícito.
+- Ranking geral e semanal por XP real, com participação opcional e revogável. Semana começa segunda no horário de Brasília; nome, XP e nível públicos apenas com consentimento. Não expor e-mail nem respostas.
+- Timer de foco, painel inicial, missões, medalhas, comunidade, metas e personalização extensa foram retirados da experiência do estudante por solicitação do usuário. Não reintroduzir sem pedido explícito.
 - Conta com nome/e-mail/saída; curadoria em acesso secundário exclusivo de contas autorizadas. Correção não abre avaliação de dificuldade.
 - Preservar histórico e XP já creditado, autenticação, navegação por hash, acessibilidade por teclado e temas claro/escuro. Rotas e tabelas legadas permanecem por compatibilidade; o frontend não carrega seus módulos.
 - Frontend vanilla JS/CSS, recursos e fontes locais; CSP same-origin.

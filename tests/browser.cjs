@@ -42,7 +42,7 @@ async function main() {
       page.on('pageerror', e => errors.push(e.message));
       page.on('request', request => {
         if (!request.url().startsWith(config.origin)) external.push(request.url());
-        if (/\/(engagement|study-sessions|social|achievements|daily-question|ranking)(\?|\/|$)/.test(new URL(request.url()).pathname)) extraFeatures.push(request.url());
+        if (/\/(engagement|study-sessions|social|achievements|daily-question)(\?|\/|$)/.test(new URL(request.url()).pathname)) extraFeatures.push(request.url());
       });
       page.on('response', async response => {
         if (/\/api\/v1\/(questions|attempts)/.test(response.url()) && !/\/(result|finish|answer)$/.test(response.url()) && response.ok()) {
@@ -74,8 +74,8 @@ async function main() {
       await page.locator('#question-list .question').waitFor();
       users.push((await db.user.findUniqueOrThrow({ where: { email } })).id);
       assert.ok(page.url().endsWith('#/questoes'), 'Login leva diretamente às questões');
-      assert.equal(await page.locator('#main-nav a').count(), 3);
-      assert.equal(await page.locator('#focus,#journey,#community,#ranking,#dashboard').count(), 0, 'Telas extras foram removidas');
+      assert.equal(await page.locator('#main-nav a').count(), 4);
+      assert.equal(await page.locator('#focus,#journey,#community,#dashboard').count(), 0, 'Módulos legados continuam fora da interface');
       assert.equal(await page.locator('#review-nav').isVisible(), false);
       await page.evaluate(() => document.fonts.ready);
       assert.ok((await page.evaluate(() => getComputedStyle(document.body).fontFamily)).includes('Space Grotesk'));
@@ -108,6 +108,69 @@ async function main() {
       await page.waitForFunction(() => document.querySelectorAll('#stats .metric').length === 3);
       await capture('progress');
       await page.locator('#theme-toggle').click(); await capture('progress-dark'); await page.locator('#theme-toggle').click();
+      await go('ranking');
+      await page.getByRole('button', { name: 'Participar dos rankings', exact: true }).waitFor();
+      assert.equal(await page.locator('#ranking-own').isVisible(), false);
+      let releaseParticipation, markParticipationStarted, participationRequests = 0;
+      const participationStarted = new Promise(resolve => { markParticipationStarted = resolve; });
+      await page.route('**/api/v1/users/me/ranking', async route => {
+        if (route.request().method() !== 'PUT') { await route.continue(); return; }
+        participationRequests++;
+        await new Promise(release => { releaseParticipation = release; markParticipationStarted(); });
+        await route.continue();
+      });
+      await page.locator('#ranking-participation').click();
+      await participationStarted;
+      await page.locator('#ranking-week').click();
+      await page.waitForFunction(() => document.getElementById('ranking-status').textContent !== 'Carregando ranking…');
+      assert.equal(await page.locator('#ranking-participation').isDisabled(), true, 'Trocar período não libera consentimento durante escrita');
+      await page.locator('#ranking-participation').dispatchEvent('click');
+      await page.locator('#ranking-all').click();
+      await page.waitForFunction(() => document.getElementById('ranking-status').textContent !== 'Carregando ranking…');
+      assert.equal(await page.locator('#ranking-participation').isDisabled(), true);
+      releaseParticipation();
+      await page.getByRole('button', { name: 'Sair do ranking', exact: true }).waitFor();
+      await page.waitForFunction(() => !document.getElementById('ranking-participation').disabled);
+      await page.unroute('**/api/v1/users/me/ranking');
+      assert.equal(participationRequests, 1, 'Consentimento tem no máximo uma escrita em andamento');
+      await page.locator('#ranking-own').waitFor({ state: 'visible' });
+      assert.ok((await page.locator('#ranking-own').innerText()).includes('3 XP no total'));
+      assert.equal(await page.locator('#ranking-rows .ranking-is-me').count(), 1);
+      await capture('ranking');
+      await page.locator('#ranking-week').click();
+      await page.waitForFunction(() => document.getElementById('ranking-own').textContent.includes('3 XP nesta semana'));
+      assert.equal(await page.locator('#ranking-week').getAttribute('aria-pressed'), 'true');
+      await page.locator('#theme-toggle').click(); await capture('ranking-week-dark'); await page.locator('#theme-toggle').click();
+      await page.reload(); await page.getByRole('button', { name: 'Sair do ranking', exact: true }).waitFor();
+      await page.locator('#ranking-participation').click();
+      await page.getByRole('button', { name: 'Participar dos rankings', exact: true }).waitFor();
+      assert.equal(await page.locator('#ranking-own').isVisible(), false);
+      assert.equal(await page.locator('#ranking-rows .ranking-is-me').count(), 0);
+      await page.route('**/api/v1/ranking?*', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Indisponível' } }) }));
+      await page.locator('#ranking-refresh').click(); await page.locator('#ranking-retry').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#ranking-results').isVisible(), false);
+      await page.unroute('**/api/v1/ranking?*'); await page.locator('#ranking-retry').click();
+      await page.getByRole('button', { name: 'Participar dos rankings', exact: true }).waitFor();
+      assert.equal(await page.locator('#ranking-retry').isVisible(), false);
+      const rankingPeers = [];
+      for (let i = 0; i < 11; i++) {
+        const peer = await db.user.create({ data: { name: i === 0 ? 'NomeExtremamenteLongoSemEspacos'.repeat(4) : `Estudante de teste ${i + 1}`, email: `${randomUUID()}@example.com`, passwordHash: 'unused',
+          socialProfile: { create: { handle: 'browser_' + randomUUID().replace(/-/g, '').slice(0, 16), visibility: 'PUBLIC', shareXp: true } } } });
+        users.push(peer.id); rankingPeers.push(peer.id);
+      }
+      await page.locator('#ranking-refresh').click();
+      await page.locator('#ranking-pagination').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#ranking-rows tr').count(), 10);
+      await capture('ranking-many');
+      await page.locator('#ranking-next').click();
+      await page.waitForFunction(() => document.getElementById('ranking-page').textContent.startsWith('Página 2'));
+      assert.equal(await page.locator('#ranking-rows tr').count(), 1);
+      await db.user.deleteMany({ where: { id: { in: rankingPeers } } });
+      await page.locator('#ranking-refresh').click();
+      await page.waitForFunction(() => !document.getElementById('ranking-status').textContent.includes('Carregando'));
+      assert.equal(await page.locator('#ranking-results').isVisible(), false);
+      assert.ok((await page.locator('#ranking-status').innerText()).includes('Ainda não há participantes'));
+      await capture('ranking-empty');
       await go('questions'); await page.locator('#review-errors').click();
       await page.getByText('Nenhum erro pendente para revisar. Continue praticando!', { exact: true }).waitFor();
       await go('simulados'); await page.locator('#simulado-list .empty-state').waitFor(); await capture('simulados-empty');
@@ -141,7 +204,14 @@ async function main() {
       await page.locator('#account-link').click(); await page.locator('#profile').waitFor({ state: 'visible' });
       await page.locator('#profile-name').fill('<img src=x onerror=alert(1)>'); await page.locator('#profile-form button').click();
       await page.getByText('Nome atualizado.', { exact: true }).waitFor();
-      await page.locator('#notice .notice-dismiss').click(); assert.equal(await page.locator('#notice').isVisible(), false);
+      await go('ranking'); await page.getByRole('button', { name: 'Participar dos rankings', exact: true }).waitFor();
+      await page.locator('#ranking-participation').click(); await page.locator('#ranking-own').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#ranking-rows .ranking-is-me .ranking-name').innerText(), '<img src=x onerror=alert(1)>');
+      assert.equal(await page.locator('#ranking-rows img').count(), 0, 'Nomes do ranking são texto, não HTML');
+      await page.locator('#ranking-participation').click(); await page.getByRole('button', { name: 'Participar dos rankings', exact: true }).waitFor();
+      await page.locator('#account-link').click(); await page.locator('#profile').waitFor({ state: 'visible' });
+      const noticeVisible = await page.locator('#notice').isVisible();
+      if (noticeVisible) await page.locator('#notice .notice-dismiss').click(); assert.equal(await page.locator('#notice').isVisible(), false);
       await capture('account');
       await page.locator('#logout').click(); await page.locator('#auth').waitFor({ state: 'visible' });
       await page.locator('#login-form input[name=email]').fill(email); await page.locator('#login-form input[name=password]').fill('senha-segura-browser');
@@ -161,7 +231,7 @@ async function main() {
       await page.waitForFunction(() => document.getElementById('notice').textContent.includes('Classificação aprovada'));
       assert.deepEqual(errors, []); assert.deepEqual(external, []); assert.deepEqual(leaks, []);
       assert.deepEqual(extraFeatures, [], 'A experiência enxuta não carrega módulos extras');
-      console.log(`PASS simple browser ${width}px: acesso direto, filtros, respostas/XP, sequência, simulado em uma tela, autosave/recarga, correção, conta e curadoria.`);
+      console.log(`PASS simple browser ${width}px: questões, XP, progresso, ranking geral/semanal, consentimento, paginação, erros, simulado, autosave, conta e curadoria.`);
       await context.close();
       // Keep the next viewport's review fixture pending, independently of this approval.
       await db.questionClassification.updateMany({ where: { questionId: { in: questions }, status: 'APPROVED' }, data: { status: 'PENDING', topicIds: ['matematica.porcentagem'], reviewedById: null, reviewedAt: null } });

@@ -2,7 +2,16 @@
 
 ## Interface simplificada e progresso
 
-A interface atual tem Questões, Simulados, Meu progresso e conta secundária. Foco, missões, comunidade, ranking e dificuldade permanecem como APIs históricas, sem telas nem chamadas pelo frontend simplificado. `PRODUCT.md` é a referência de escopo atual.
+A interface atual tem Questões, Simulados, Meu progresso, Ranking e conta secundária. Foco, missões, comunidade e dificuldade permanecem como APIs históricas, sem telas nem chamadas pelo frontend simplificado. `PRODUCT.md` é a referência de escopo atual.
+
+## Ranking geral e semanal
+
+- `GET /ranking?period=all|week&page=1&pageSize=10` (público; padrão `all`, até 50 por página): retorna `{period,page,pageSize,total,ranking,me,weekStart,weekEnd,timeZone}`. Cada linha: `{name,xp,position,patent,isMe}`. `me` contém a própria posição, mesmo fora da página, apenas para sessão participante; sem sessão é null. IDs e e-mails não são publicados. `patent` usa XP total também no semanal.
+- `GET /users/me/ranking` (sessão): `{eligible,participating}` sem criar perfil. Somente estudantes participam.
+- `PUT /users/me/ranking` (sessão + CSRF + JSON): `{participating:boolean}`. Reutiliza consentimento de `SocialProfile`: entrar define `visibility=PUBLIC,shareXp=true`, sair define `shareXp=false` sem mudar outras preferências ou apagar XP. A tela informa que o perfil se torna público e preferências anteriores de compartilhamento permanecem válidas. Sem novas tabelas.
+- Somente estudantes com perfil público e consentimento de XP aparecem, incluindo quem tem 0 XP. XP vem exclusivamente de `XpEvent`; nunca de `User.xp`, `RankingEntry` ou valores enviados pelo navegador. A entrada reconcilia os créditos históricos do próprio usuário.
+- Geral soma todos os créditos preservados. Semanal soma créditos com `day` de segunda até hoje em `America/Sao_Paulo` e `earnedAt` não futuro; a semana termina domingo. Virada semanal não altera créditos. Empates: criação da conta crescente e ID crescente. Consulta de linhas, total e posição pessoal usa snapshot consistente do banco.
+- A tela em `/#/ranking` oferece consentimento, alternância de período, atualização, paginação, estado vazio e recuperação de erro. Não carrega as APIs sociais antigas.
 
 `GET /users/me/progress` exige sessão e retorna:
 

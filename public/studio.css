@@ -1,4 +1,4 @@
-/* Noesis: one presentation layer, three study areas. */
+/* Noesis: one presentation layer for study and optional rankings. */
 @font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:300 700; font-display:swap; src:url('/assets/fonts/space-grotesk-latin.woff2') format('woff2'); }
 @font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap; src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2'); }
 :root {
@@ -198,6 +198,32 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 #profile-form { max-width:480px; }
 .review-topics { display:grid; gap:1rem; margin:1.5rem 0; }
 
+/* Optional rankings share the study interface's quiet, flat hierarchy. */
+.ranking-consent { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.25rem 1.5rem; background:var(--surface-soft); border-radius:6px; }
+.ranking-consent>div { min-width:0; }
+.ranking-consent h2 { font-size:20px; margin-bottom:.4rem; }
+.ranking-consent p { font-size:14px; margin:0; color:var(--muted); }
+.ranking-consent button { flex:none; }
+.ranking-rules { margin:.75rem 0 1.5rem; }
+.ranking-rules p { max-width:75ch; font-size:14px; color:var(--muted); }
+.ranking-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; border-bottom:1px solid var(--border); padding-bottom:.75rem; }
+.ranking-own { background:var(--brand-soft); color:var(--brand); padding:1rem 1.25rem; border-radius:5px; font-size:14px; margin:1.25rem 0; overflow-wrap:anywhere; }
+#ranking-status { font-size:14px; color:var(--muted); margin:1rem 0; }
+.ranking-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:15px; }
+.ranking-table caption { text-align:left; font-size:20px; font-weight:500; padding:.75rem 0 1rem; }
+.ranking-table th,.ranking-table td { text-align:left; border-bottom:1px solid var(--border); padding:1rem .75rem; vertical-align:middle; }
+.ranking-table thead th { font-size:13px; font-weight:400; color:var(--muted); }
+.ranking-table th:first-child { width:90px; }
+.ranking-table th:last-child { width:115px; text-align:right; }
+.ranking-table tbody th { font-weight:500; }
+.ranking-name { overflow-wrap:anywhere; }
+.ranking-level { display:block; font-size:13px; color:var(--muted); margin-top:.25rem; font-weight:400; }
+.ranking-position,.ranking-xp { font-variant-numeric:tabular-nums; }
+.ranking-table .ranking-xp { text-align:right; }
+.ranking-you { display:inline-block; margin-left:.6rem; color:var(--brand); font-size:12px; font-weight:500; }
+.ranking-is-me { background:var(--brand-soft); }
+.ranking-is-me .ranking-level { color:var(--brand); }
+
 /* Feedback and browser-owned states. */
 #notice { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; margin:0 0 1.5rem; border:1px solid var(--border); border-radius:5px; background:var(--surface-soft); font-size:14px; }
 #notice.error { border-color:var(--bad); background:var(--bad-soft); }
@@ -214,10 +240,11 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   .auth-tabs button[aria-pressed=true]:hover { border-bottom-color:var(--brand); }
 }
 @media (max-width:800px) {
-  .topbar { gap:1.25rem; padding-left:1.5rem; padding-right:1.5rem; }
-  #main-nav { gap:1rem; }
+  .topbar { flex-wrap:wrap; gap:0 1.25rem; padding-left:1.5rem; padding-right:1.5rem; }
+  #main-nav { order:3; width:100%; gap:1.5rem; }
   .auth-layout { gap:2.5rem; }
   .simple-progression { gap:1.25rem; }
+  .ranking-consent { align-items:flex-start; flex-direction:column; gap:1rem; }
 }
 @media (max-width:600px) {
   .topbar { flex-wrap:wrap; gap:0 1rem; padding:calc(.6rem + env(safe-area-inset-top)) 1.25rem 0; min-height:64px; }
@@ -227,7 +254,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   #account-link { padding:.5rem; }
   #account-link>span { display:none; }
   #main-nav { order:3; width:100%; gap:0; justify-content:space-between; margin-top:.4rem; }
-  #main-nav a { justify-content:center; padding:.6rem .5rem; min-height:48px; font-size:14px; }
+  #main-nav a { justify-content:center; padding:.6rem .3rem; min-height:48px; font-size:13px; }
   main { padding:1.75rem 1.25rem 3rem; }
   .page-heading { flex-direction:column; align-items:flex-start; gap:.75rem; margin-bottom:1.5rem; }
   .page-heading h1 { font-size:30px; }
@@ -247,6 +274,12 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   .question-tools { gap:.5rem; }
   #question-mode-label { display:none; }
   .quick-options button { font-size:13px; }
+  .ranking-consent { padding:1.25rem; }
+  .ranking-consent button { width:100%; }
+  .ranking-table th,.ranking-table td { padding:.85rem .4rem; }
+  .ranking-table th:first-child { width:62px; }
+  .ranking-table th:last-child { width:82px; }
+  .ranking-table { font-size:14px; }
   .question { padding:1.25rem 1rem; }
   .question h3 { font-size:20px; }
   .alternative { padding:.8rem .65rem; gap:.4rem; flex-wrap:wrap; }
@@ -277,7 +310,9 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   footer { padding:1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); font-size:11px; }
 }
 @media (max-width:360px) {
-  #main-nav a { font-size:13px; padding:.6rem .3rem; }
+  html { scroll-padding-top:150px; }
+  #main-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #main-nav a { font-size:13px; padding:.6rem 0; white-space:normal; text-align:center; }
   main { padding-left:1rem; padding-right:1rem; }
   .config-grid { grid-template-columns:1fr; }
   .question-navigation button { font-size:12px; padding:.6rem; }
