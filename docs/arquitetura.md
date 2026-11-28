@@ -1,8 +1,8 @@
 # Arquitetura do MVP
 
-A interface atual foi reduzida a Questões, Simulados e Meu progresso, com conta secundária. É servida pelo mesmo Express, com `public/studio.css` como única camada de apresentação e `question-content.css` para Markdown. O frontend carrega `app.js`, `learning.js`, `theme.js` e o renderizador de questões, sem scripts de foco, jornada ou comunidade. Não há novo serviço, framework ou pacote frontend.
+A interface atual tem Questões, Simulados, Meu progresso e Ranking, com conta secundária. É servida pelo mesmo Express, com `public/styles.css` como única camada de apresentação e `question-content.css` para Markdown. O frontend carrega `app.js`, `learning.js`, `theme.js` e o renderizador de questões, sem scripts de foco, jornada ou comunidade. Não há novo serviço, framework ou pacote frontend.
 
-`src/modules/performance.ts` oferece `/users/me/progress`: XP do ledger e sequência simples de dias com atividade QUESTION, usando `questionStreak` em `src/lib/study-time.ts`. A regra é independente da qualificação/proteção de sequência dos módulos legados. Dados e APIs de foco, engajamento e social são mantidos para compatibilidade, mas o frontend não os consulta. Escopo vigente em [../PRODUCT.md](../PRODUCT.md); contratos em [api.md](api.md).
+`src/modules/performance.ts` oferece `/users/me/progress`: XP do ledger e sequência simples de dias com atividade QUESTION, usando `questionStreak` em `src/lib/study-time.ts`. A regra é independente da qualificação/proteção de sequência dos módulos legados. Dados e APIs de foco, engajamento e social são mantidos para compatibilidade, mas o frontend não os consulta. Escopo vigente em [produto.md](produto.md); contratos em [api.md](api.md).
 
 ## Fluxo de execução
 

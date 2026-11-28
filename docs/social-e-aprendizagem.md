@@ -38,4 +38,4 @@ Amizades usam par canônico de IDs, com CHECK de participantes e solicitante. So
 
 A sala de estudos não cria uma fonte paralela de tempo. Um membro aparece como estudando somente quando possui `StudySession` em execução, com heartbeat recente dentro da concessão de 30 segundos e confirmação de atenção ainda válida. A resposta expõe apenas nome, avatar, papel e tempo da sessão atual aos integrantes da mesma Ágora; não inclui IDs de sessão ou controle. O frontend consulta a sala a cada 10 segundos enquanto a aba está visível e interrompe as consultas ao sair da Comunidade.
 
-Ver diagnóstico, etapas e limitações em [refatoracao-ux.md](refatoracao-ux.md). Testes: `tests/learning-social.test.cjs` e `tests/social-browser.cjs`.
+Este documento é histórico: as telas sociais não fazem parte do frontend atual, mas as APIs e tabelas continuam por compatibilidade. Testes: `tests/learning-social.test.cjs`.

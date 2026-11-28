@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Pratique questões do ENEM, faça simulados e acompanhe sua evolução. Simples assim.">
   <title>Noesis · Questões e simulados do ENEM</title>
-  <link rel="icon" href="/assets/noesis-studio-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/question-content.css">
-  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/styles.css">
   <script src="/vendor/markdown-it.js" defer></script>
   <script src="/question-content.js" defer></script>
   <script src="/learning.js" defer></script>
@@ -19,7 +19,7 @@
 <body>
   <a class="skip-link" href="#page-content">Pular para o conteúdo</a>
   <header class="topbar">
-    <a class="brand" href="#/questoes" aria-label="Noesis, questões"><img src="/assets/noesis-studio-mark.svg" alt="" width="30" height="30"><strong>noesis<span>.</span></strong></a>
+    <a class="brand" href="#/questoes" aria-label="Noesis, questões"><img src="/assets/logo.svg" alt="" width="30" height="30"><strong>noesis<span>.</span></strong></a>
     <nav id="main-nav" aria-label="Navegação principal" hidden>
       <a href="#/questoes" data-view="questions">Questões</a>
       <a href="#/simulados" data-view="simulados">Simulados</a>
@@ -48,8 +48,7 @@
         <div id="continue-study" class="continue-study" hidden><span>Você tem um simulado em andamento.</span><a id="continue-study-link" class="text-link" href="#/simulados">Continuar simulado →</a></div>
         <details id="catalog-filters-panel" class="filter-panel"><summary><span>Filtrar questões</span><span id="catalog-selection" class="field-help">Todas as áreas</span></summary><form id="catalog-form" class="catalog-filters">
           <fieldset class="plain-fieldset"><legend>O que você quer praticar?</legend><div id="catalog-areas" class="checks area-chips"></div></fieldset>
-          <div class="catalog-main-fields"><label>Disciplina<select id="catalog-subject"><option value="">Todas as disciplinas</option></select></label><button id="browse">Aplicar filtros</button></div>
-          <div id="catalog-content-field"><div id="catalog-topics-field" hidden><details><summary>Escolher conteúdo</summary><label>Buscar conteúdo<input id="catalog-topic-search" type="search" maxlength="80" placeholder="Ex.: porcentagem"></label><div id="catalog-topics" class="topic-options" role="group" aria-label="Conteúdos do banco de questões"></div><p class="field-help">Até 12 conteúdos. Sem seleção, entram todos os conteúdos da disciplina.</p></details></div></div>
+          <div class="catalog-main-fields"><button id="browse">Aplicar filtros</button></div>
           <details class="more-filters"><summary>Mais filtros</summary><div class="config-grid"><label>Edição<select id="catalog-year"></select></label><label>Idioma<select id="catalog-language"></select></label></div><details><summary>Combinar edições</summary><div id="catalog-extra-years" class="checks"></div></details></details>
           <p id="catalog-filter-help" class="field-help" role="status"></p>
         </form></details>
@@ -62,14 +61,13 @@
       </section>
       <section id="study" class="view narrow-view" hidden>
         <a href="#/simulados" class="text-link back-link">← Meus simulados</a>
-        <div class="page-heading"><div><h1>Seu próximo treino.</h1><p>Escolha a matéria, ajuste o ritmo e comece.</p></div></div>
+        <div class="page-heading"><div><h1>Seu próximo treino.</h1><p>Escolha a área, ajuste o ritmo e comece.</p></div></div>
         <form id="simulado-form" class="study-form">
           <label>O que estudar?<select id="study-mode"><option value="area">Uma área</option><option value="day1">Dia 1 do ENEM</option><option value="day2">Dia 2 do ENEM</option><option value="custom">Combinar áreas</option></select></label>
           <fieldset id="area-field" class="plain-fieldset"><legend id="area-legend">Escolha uma área</legend><div id="areas" class="area-options"></div></fieldset>
           <p id="day-description" class="field-help" hidden></p>
           <div class="config-grid"><label>Quantidade de questões<input id="question-count" name="questionCount" type="number" min="1" max="90" value="10" required></label><label>Tempo em minutos<input id="duration" name="durationMin" type="number" min="1" max="330" value="30" required></label></div>
-          <details class="more-filters"><summary>Personalizar conteúdo e edição</summary>
-            <fieldset id="content-field" class="plain-fieldset"><legend>Conteúdo opcional</legend><label>Disciplina<select id="subject"><option value="">Todas as disciplinas da área</option></select></label><div id="topics-field" hidden><label>Buscar conteúdo<input id="topic-search" type="search" maxlength="80" placeholder="Ex.: porcentagem"></label><div id="topics" class="topic-options" role="group" aria-label="Conteúdos do simulado"></div></div></fieldset>
+          <details class="more-filters"><summary>Personalizar edição e nome</summary>
             <div class="config-grid"><label>Edição<select name="year" id="year" required></select></label><div id="language-field"><label>Língua estrangeira<select name="language" id="language"></select></label></div></div>
             <label class="inline-check"><input id="multiple-years" type="checkbox">Combinar edições</label><div id="extra-years" class="checks" hidden></div>
             <label>Nome do simulado<input name="title" maxlength="120" placeholder="Gerado automaticamente"></label><label>Ordem<select name="orderMode" id="order-mode"><option value="random">Aleatória</option><option value="official">Ordem da prova</option></select></label>

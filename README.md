@@ -2,19 +2,21 @@
 
 Plataforma de estudo para o ENEM, desenvolvida como trabalho de conclusão de curso na ETEC Abdias do Nascimento em 2026.
 
-O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem três telas: Questões, Simulados e Meu progresso.
+O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem quatro telas: Questões, Simulados, Meu progresso e Ranking.
 
 ## O que dá para fazer
 
-Questões. Depois do login, o estudante filtra por área, disciplina ou conteúdo e responde uma questão por vez, com correção na hora. Em seguida pode revisar o que errou. Não existe tarefa nem avaliação extra depois de responder.
+Questões. Depois do login, o estudante filtra por área, edição e idioma e responde uma questão por vez, com correção na hora. Em seguida pode revisar o que errou. Não existe tarefa nem avaliação extra depois de responder.
 
 Simulados. A prova é montada em uma tela só, por área, por dia ou com uma configuração própria, indo até 90 questões e 330 minutos. O trabalho fica salvo enquanto ele responde, dá para fechar e continuar depois, e a correção aparece quando a prova termina.
 
 Meu progresso. Mostra respostas, acertos, desempenho por área e disciplina, e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem apenas como incentivo.
 
+Ranking. Mostra a comparação por XP entre os estudantes que escolheram participar, no período geral ou semanal. A participação é opcional e pode ser revogada, e só o nome, o XP e o nível ficam públicos.
+
 A conta guarda nome, e-mail e saída. O visual tem tema claro e escuro, fontes locais e as imagens das questões, e funciona no computador e no celular. A correção conta acertos, sem TRI, e o gabarito aparece no resultado.
 
-Funções como foco, comunidade, ranking, missões e medalhas saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade, e os documentos que falam delas são históricos. O escopo atual está em [PRODUCT.md](PRODUCT.md) e as decisões de visual em [DESIGN.md](DESIGN.md).
+Funções como foco, comunidade, missões e medalhas saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade, e os documentos que falam delas são históricos. O escopo atual está em [docs/produto.md](docs/produto.md), as decisões de interface em [docs/interface.md](docs/interface.md) e o sistema visual em [docs/design.md](docs/design.md).
 
 ## Como rodar
 
@@ -113,6 +115,9 @@ Existe ainda o `npm run achievements:backfill`, que reconhece conquistas de dado
 ## Documentação
 
 - [Arquitetura e segurança](docs/arquitetura.md)
+- [Produto e escopo](docs/produto.md)
+- [Interface](docs/interface.md)
+- [Sistema visual](docs/design.md)
 - [Banco de dados e DER](docs/banco-de-dados.md)
 - [Contrato da API e exemplos](docs/api.md)
 - [Integrações externas](docs/integracoes-externas.md)

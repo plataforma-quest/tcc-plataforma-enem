@@ -51,10 +51,8 @@ async function main() {
       });
       async function capture(name) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${name}: ${width}px sem overflow`);
-        await mkdir(path.resolve('.impeccable/review'), { recursive: true });
         await mkdir(path.resolve('storage/previews'), { recursive: true });
         await page.evaluate(() => scrollTo(0, 0));
-        await page.screenshot({ path: path.resolve(`.impeccable/review/simple-${name}-${width}.png`), fullPage: true, animations: 'disabled' });
         await page.screenshot({ path: path.resolve(`storage/previews/simple-${name}-${width}.png`), fullPage: true, animations: 'disabled' });
       }
       async function go(view) { await page.locator(`#main-nav [data-view=${view}]`).click(); await page.locator('#' + view).waitFor({ state: 'visible' }); }
@@ -82,13 +80,15 @@ async function main() {
       await capture('questions');
       await page.locator('#catalog-filters-panel>summary').click();
       await page.locator('#catalog-areas label').filter({ has: page.locator('input[value=MATEMATICA]') }).click();
-      await page.locator('#catalog-subject').selectOption('matematica');
-      await page.locator('#catalog-topics-field summary').click();
-      await page.locator('#catalog-topic-search').fill('porcentagem');
-      await page.locator('#catalog-topics input[value="matematica.porcentagem"]').check();
+      assert.equal(await page.locator('#catalog-subject,#catalog-topics-field').count(), 0, 'Filtros de disciplina e conteúdo foram removidos');
+      assert.equal(await page.locator('#catalog-year').count(), 1, 'Edição continua disponível');
+      assert.equal(await page.locator('#catalog-language').count(), 1, 'Idioma continua disponível');
+      await capture('questions-filters');
       await applyCatalog();
-      await page.waitForFunction(() => document.getElementById('question-position').textContent === 'Questão 1 de 1');
-      assert.ok((await page.locator('#question-list').innerText()).includes('Conteúdo classificado automaticamente'));
+      await page.waitForFunction(() => document.getElementById('question-position').textContent === 'Questão 1 de 3');
+      assert.ok((await page.locator('#catalog-selection').innerText()).includes('ENEM'), 'Resumo mantém a edição');
+      assert.equal(await page.locator('#question-list .content-tags').count(), 0, 'Questão mostra apenas a área');
+      assert.ok((await page.locator('#question-list .question > p.muted').first().innerText()).includes('Matemática'));
       assert.equal(await page.locator('#question-list sub').innerText(), '2');
       assert.equal(await page.locator('#question-list sup').innerText(), '-8');
       assert.equal(await page.locator('#question-list script').count(), 0);
@@ -99,7 +99,8 @@ async function main() {
       assert.equal(await page.locator('.difficulty-form').count(), 0, 'A correção não abre outra tarefa');
       await capture('correction');
       await page.locator('#catalog-filters-panel>summary').click();
-      await page.locator('#catalog-subject').selectOption(''); await applyCatalog();
+      await applyCatalog();
+      await page.waitForFunction(() => !document.querySelector('#question-list .study-feedback'));
       await page.waitForFunction(() => document.getElementById('question-position').textContent === 'Questão 1 de 3');
       await page.locator('#question-list input[value=B]').check(); await page.locator('.study-submit').click();
       await page.getByText('Você acertou!', { exact: true }).waitFor();
@@ -176,12 +177,15 @@ async function main() {
       await go('simulados'); await page.locator('#simulado-list .empty-state').waitFor(); await capture('simulados-empty');
       await page.locator('#simulados a[href="#/estudar"]').click(); await page.locator('#study').waitFor({ state: 'visible' });
       assert.equal(await page.locator('[data-wizard],.wizard-steps').count(), 0);
+      assert.equal(await page.locator('#subject,#topics,#topics-field,#content-field').count(), 0, 'Simulado filtra somente por área');
+      assert.equal(await page.locator('#year,#language').count(), 2, 'Edição e idioma continuam no simulado');
       await page.locator('#study-mode').selectOption('day1');
       await page.waitForFunction(() => document.getElementById('availability').classList.contains('unavailable'));
       assert.equal(await page.locator('#create-simulado').isDisabled(), true, 'Cobertura insuficiente bloqueia prova completa');
       await page.locator('#study-mode').selectOption('area');
       await page.locator('#question-count').fill('2'); await page.locator('#duration').fill('20');
       await page.waitForFunction(() => document.getElementById('create-simulado').dataset.ready === 'true');
+      await page.locator('#simulado-form .more-filters>summary').click();
       await capture('new-exam');
       await page.locator('#create-simulado').click(); await page.locator('#attempt-items .question').waitFor();
       await page.locator('#attempt-items button[data-letter=A]').click();
@@ -220,7 +224,7 @@ async function main() {
       assert.equal(await page.locator('#profile-name').inputValue(), '<img src=x onerror=alert(1)>');
       await page.goto(config.origin + '/#/jornada'); await page.locator('#questions').waitFor({ state: 'visible' });
       assert.ok(page.url().endsWith('#/questoes'), 'Link antigo volta para o estudo');
-      // Administrative curation remains separate from the student's three sections.
+      // Administrative curation remains separate from the student's four sections.
       await db.user.update({ where: { email }, data: { role: 'ADMIN' } });
       await page.reload(); await page.locator('#questions').waitFor({ state: 'visible' });
       await page.locator('#account-link').click(); await page.locator('#review-nav').click();

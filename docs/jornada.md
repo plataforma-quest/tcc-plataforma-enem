@@ -1,5 +1,7 @@
 # Missões e sequência — etapa 2
 
+> Documento histórico. As telas de missões e jornada não fazem parte da interface atual; os dados e as APIs permanecem por compatibilidade.
+
 A tela **Missões e sequência** (`/#/jornada`) reúne meta diária, calendário de cinco semanas, sequência atual/melhor, missões e recompensas. O painel resume o hábito e o perfil mostra os seis novos marcos de constância. As regras da etapa 1 para acertos, foco e preservação histórica continuam em vigor.
 
 ## Dia de estudo e proteção

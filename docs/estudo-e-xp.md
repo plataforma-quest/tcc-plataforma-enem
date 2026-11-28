@@ -1,5 +1,7 @@
 # Sessões de foco e XP — etapa 1
 
+> Documento histórico. A tela de foco/timer não faz parte da interface atual; as regras vigentes de XP e sequência estão em [produto.md](produto.md) e [interface.md](interface.md).
+
 Acessar **Timer de estudo** no painel (`/#/foco`). Escolher de 5 a 120 minutos e iniciar. A tela permite pausar, continuar, reiniciar e encerrar; o resumo mostra tempo confirmado e XP. O contador usa `25:00` ou `01:30:00`. A faixa compacta, fixa no centro do topo, aparece apenas nas outras telas e tem controles diretos. O histórico e o extrato ficam em **Meu progresso**. O prazo absoluto de simulados mantém seu comportamento.
 
 ## Confirmação de tempo

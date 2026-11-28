@@ -90,12 +90,6 @@ function mediaText(container, text) { window.NoesisContent.render(container, tex
 function questionCard(item, mode = 'browse', onAnswered) {
   const content = item.content, card = element('article', undefined, 'card question');
   card.append(element('h3', `${item.position ? `${item.position}. ` : ''}${content.title}`), element('p', labels[item.area] || '', 'muted'));
-  if (item.topics?.length) {
-    const chips = element('div', undefined, 'content-tags');
-    for (const id of item.topics) { const topic = taxonomy.flatMap(s => s.topics).find(t => t.id === id); if (topic) chips.append(element('span', topic.name)); }
-    card.append(chips);
-    if (item.classificationMethod === 'automatic') card.append(element('p', 'Conteúdo classificado automaticamente · sujeito a ajustes.', 'field-help'));
-  }
   const context = element('div'); mediaText(context, content.context); card.append(context);
   const intro = element('div'); mediaText(intro, content.introduction); card.append(intro);
   // Also preserve images listed separately and not embedded in the Markdown.
@@ -199,31 +193,7 @@ function selectedAreas(prefix = '') {
 function queryFilters(prefix = '') {
   const params = new URLSearchParams({ years: selectedYears(prefix).join(','), language: $(prefix + 'language').value || 'none' });
   if (selectedDay(prefix)) params.set('day', String(selectedDay(prefix))); else params.set('areas', selectedAreas(prefix).join(','));
-  if ($(prefix + 'subject').value) params.set('subject', $(prefix + 'subject').value);
-  if (selectedTopics(prefix).length) params.set('topics', selectedTopics(prefix).join(','));
   return params;
-}
-function selectedTopics(prefix = '') { return [...$(prefix + 'topics').querySelectorAll('input:checked')].map(input => input.value); }
-function syncContentFilters(prefix = '') {
-  const select = $(prefix + 'subject'), previous = select.value, checked = selectedTopics(prefix);
-  const dayMode = filterMode(prefix) === 'day', allowed = taxonomy.filter(s => selectedAreas(prefix).includes(s.area));
-  select.replaceChildren(); const all = element('option', 'Todas as disciplinas da área'); all.value = ''; select.append(all);
-  for (const subject of allowed) { const option = element('option', subject.name); option.value = subject.id; select.append(option); }
-  if (!dayMode && allowed.some(s => s.id === previous)) select.value = previous;
-  $(prefix + 'content-field').hidden = dayMode;
-  const subject = taxonomy.find(s => s.id === select.value);
-  $(prefix + 'topics-field').hidden = !subject;
-  $(prefix + 'topic-search').value = '';
-  $(prefix + 'topics').replaceChildren();
-  for (const topic of subject?.topics || []) {
-    const label = element('label'), input = element('input'); input.type = 'checkbox'; input.value = topic.id; input.checked = checked.includes(topic.id);
-    label.append(input, element('span', topic.name)); $(prefix + 'topics').append(label);
-  }
-}
-function topicSearch(prefix = '') {
-  const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const search = normalize($(prefix + 'topic-search').value);
-  for (const label of $(prefix + 'topics').children) label.hidden = !normalize(label.textContent).includes(search);
 }
 function updateFilters(prefix = '') {
   const focusedArea = document.activeElement?.closest('#' + prefix + 'areas') ? document.activeElement.value : null;
@@ -247,7 +217,6 @@ function updateFilters(prefix = '') {
   for (const value of ['none', ...languages]) { const option = element('option', value === 'none' ? 'Sem língua estrangeira' : value === 'ingles' ? 'Inglês' : 'Espanhol'); option.value = value; $(prefix + 'language').append(option); }
   if (languages.includes(previousLanguage)) $(prefix + 'language').value = previousLanguage;
   if (!prefix) $('area-field').hidden = mode === 'day';
-  syncContentFilters(prefix);
   if (focusedArea) [...$(prefix + 'areas').querySelectorAll('input')].find(input => input.value === focusedArea)?.focus({ preventScroll: true });
   if (prefix) { invalidateCatalog(); return; }
   $('area-legend').textContent = single ? 'Escolha uma área' : 'Quais áreas você quer combinar?';
@@ -397,7 +366,7 @@ async function browse(page = 1) {
   $('question-position').textContent = data.total ? `Questão ${page} de ${data.total}` : 'Nenhuma questão';
   $('catalog-filter-help').textContent = `${data.total} questões encontradas.`;
   const areas = selectedAreas('catalog-');
-  $('catalog-selection').textContent = [areas.length === 4 ? 'Todas as áreas' : areas.map(area => labels[area]).join(', '), $('catalog-subject').value ? $('catalog-subject').selectedOptions[0].textContent : '', 'ENEM ' + selectedYears('catalog-').join(', ')].filter(Boolean).join(' · ');
+  $('catalog-selection').textContent = [areas.length === 4 ? 'Todas as áreas' : areas.map(area => labels[area]).join(', '), 'ENEM ' + selectedYears('catalog-').join(', ')].filter(Boolean).join(' · ');
   $('review-errors').setAttribute('aria-pressed', String(browseReview)); $('practice-questions').setAttribute('aria-pressed', String(!browseReview));
   $('question-mode-label').textContent = browseReview ? 'Revisão de erros · sua última resposta ainda estava incorreta.' : 'Prática de questões';
   $('previous-question').disabled = page <= 1; $('next-question').disabled = page >= data.total;
@@ -559,7 +528,6 @@ $('simulado-form').addEventListener('submit', run(async event => {
   button.disabled = true; button.textContent = 'Preparando seu simulado…';
   try {
     const simulado = await api('/simulados', 'POST', { title, years: selectedYears(), language: values.language,
-      ...($('subject').value ? { subject: $('subject').value } : {}), ...(selectedTopics().length ? { topics: selectedTopics() } : {}),
       ...(selectedDay() ? { day: selectedDay() } : { areas: selectedAreas() }),
       questionCount: Number(values.questionCount), durationMin: Number(values.durationMin), preset: 'custom', orderMode: values.orderMode,
       completeExam: Boolean(selectedDay() && selectedYears().length === 1 && Number(values.questionCount) === 90) });
@@ -573,15 +541,6 @@ for (const id of ['language', 'order-mode']) $(id).addEventListener('change', up
 for (const id of ['question-count', 'duration']) $(id).addEventListener('input', scheduleAvailability);
 $('areas').addEventListener('change', () => updateFilters());
 $('study-mode').addEventListener('change', applyStudyMode);
-for (const prefix of ['', 'catalog-']) {
-  const changed = () => prefix ? invalidateCatalog() : updateAvailability();
-  $(prefix + 'subject').addEventListener('change', () => { syncContentFilters(prefix); changed(); });
-  $(prefix + 'topics').addEventListener('change', event => {
-    if (selectedTopics(prefix).length > 12) { event.target.checked = false; notice('Selecione até 12 conteúdos por treino.', true); }
-    changed();
-  });
-  $(prefix + 'topic-search').addEventListener('input', () => topicSearch(prefix));
-}
 $('review-filter-form').addEventListener('submit', run(async () => { reviewPage = 1; await loadReview(); }));
 $('review-form').addEventListener('submit', run(() => saveReview('APPROVED')));
 $('review-reject').addEventListener('click', run(() => saveReview('REJECTED')));
@@ -590,7 +549,7 @@ $('catalog-form').addEventListener('submit', run(event => busy(event.submitter, 
 $('review-errors').addEventListener('click', run(async () => { browseVersion++; browseQuery = null; browseReview = true; await browse(); }));
 $('practice-questions').addEventListener('click', run(async () => { browseVersion++; browseQuery = null; browseReview = false; await browse(); }));
 for (const id of ['catalog-year', 'catalog-extra-years']) $(id).addEventListener('change', () => updateFilters('catalog-'));
-for (const id of ['catalog-language', 'catalog-areas']) $(id).addEventListener('change', () => { syncContentFilters('catalog-'); invalidateCatalog(); });
+for (const id of ['catalog-language', 'catalog-areas']) $(id).addEventListener('change', invalidateCatalog);
 for (const [id, delta] of [['previous-question', -1], ['next-question', 1]]) $(id).addEventListener('click', run(async () => {
   $('previous-question').disabled = true; $('next-question').disabled = true;
   try { await browse(Math.max(1, questionPage + (browseReview && reviewSolved && delta > 0 ? 0 : delta))); } finally { $('previous-question').disabled = questionPage <= 1; $('next-question').disabled = questionPage >= browseTotal; }

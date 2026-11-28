@@ -1,7 +1,7 @@
 {
-  "name": "enem-backend",
+  "name": "noesis",
   "version": "1.0.0",
-  "description": "API REST da plataforma de questões ENEM/vestibulares",
+  "description": "Plataforma de estudo para o ENEM",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",

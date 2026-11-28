@@ -5,8 +5,8 @@
 - `npm run typecheck` e sintaxe de `public/app.js`, `public/learning.js`, `public/theme.js` aprovados.
 - `npm test`: 32 testes aprovados, oito grupos PostgreSQL pulados nesse comando sem `TEST_DATABASE_URL`; `npm run test:integration` executou 68 testes aprovados, sem falhas ou skips, no banco separado `_test`.
 - Novo `tests/simple-progress.test.cjs`: sequência simples por dias com questões, repetição no mesmo dia, dia atual pendente, quebra após falta, fronteira de Brasília, isolamento, XP vindo do ledger e ausência de coleta/geração de recompensas na leitura.
-- Novo fluxo `tests/browser.cjs`, aprovado em 1280/390 e 768/320px: entrada direta, somente três links, filtros, correção/XP, revisão de erros, formulário único de simulado, bloqueio de cobertura insuficiente, autosave/recarga/riscos, resultado, conta, saída/entrada, tema persistido e curadoria restrita. Verifica que não há chamadas a foco, jornada, social, conquistas, questão diária ou ranking; não há requisições externas ou vazamento de gabarito.
-- Capturas atuais: `.impeccable/review/simple-*.png` e `storage/previews/simple-*.png`. Revisão independente apontou apenas a junção de palavras no título de acesso mobile; foi corrigida, testada e confirmada em 1280/390px.
+- Novo fluxo `tests/browser.cjs`, aprovado em 1280/390 e 768/320px: entrada direta, quatro destinos, filtros, correção/XP, revisão de erros, formulário único de simulado, bloqueio de cobertura insuficiente, autosave/recarga/riscos, resultado, conta, saída/entrada, tema persistido, ranking e curadoria restrita. Verifica que não há chamadas a foco, jornada, social, conquistas ou questão diária; não há requisições externas ou vazamento de gabarito.
+- Capturas atuais em `storage/previews/simple-*.png`. A junção de palavras no título de acesso mobile foi corrigida, testada e confirmada em 1280/390px.
 - `test:browser:focus`, `test:browser:journey` e `test:browser:social` e suas suítes foram removidos junto com as telas aposentadas. Testes de integração desses módulos continuam preservando seus contratos históricos. As seções anteriores abaixo registram versões passadas e não descrevem o frontend vigente.
 
 ## Repaginação ITSUA / Noesis — 18/10/2026
@@ -14,8 +14,8 @@
 - `npm run typecheck`, `node --check public/app.js` e `node --check public/focus.js` passaram; integração PostgreSQL: 66 testes aprovados, sem skips.
 - Fluxo principal (`node tests/browser.cjs`, após build) aprovado em 1280/390px e `node tests/browser.cjs 768 320` aprovado em tablet/tela estreita. A asserção de tipografia agora verifica Space Grotesk e JetBrains Mono realmente carregadas, sem requisições externas.
 - Foco, jornada e social aprovados em 1280/390px pelos scripts correspondentes. A falha intermediária do social, causada pelo caractere de fechamento somado ao texto exato do aviso, foi resolvida com botão SVG; a suíte passou novamente.
-- Capturas principais continuam em `storage/previews/layout-*.png`; evidências para o Impeccable também são geradas em `.impeccable/review/`, incluindo prova, correção, cadastro, ranking, gaveta e estados do foco. Essas pastas são locais; usuários e questões temporários são removidos pelas suítes.
-- Sistema visual e escopo da revisão: [direcao-interface.md](direcao-interface.md) e [../DESIGN.md](../DESIGN.md). As descrições históricas abaixo de fontes, paletas e resultados permanecem como registro de etapas anteriores.
+- Capturas principais em `storage/previews/layout-*.png`, incluindo prova, correção, cadastro, ranking, gaveta e estados do foco. A pasta é local; usuários e questões temporários são removidos pelas suítes.
+- Sistema visual e escopo da interface: [interface.md](interface.md) e [design.md](design.md). As descrições históricas abaixo de fontes, paletas e resultados permanecem como registro de etapas anteriores.
 
 ## Publicação automática — 18/10/2026
 

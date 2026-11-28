@@ -2,7 +2,7 @@
 
 ## Interface simplificada e progresso
 
-A interface atual tem Questões, Simulados, Meu progresso, Ranking e conta secundária. Foco, missões, comunidade e dificuldade permanecem como APIs históricas, sem telas nem chamadas pelo frontend simplificado. `PRODUCT.md` é a referência de escopo atual.
+A interface atual tem Questões, Simulados, Meu progresso, Ranking e conta secundária. Foco, missões, comunidade e dificuldade permanecem como APIs históricas, sem telas nem chamadas pelo frontend simplificado. [produto.md](produto.md) é a referência de escopo atual.
 
 ## Ranking geral e semanal
 
@@ -45,9 +45,9 @@ Detalhes de operação e taxonomia: [Classificação por conteúdo](conteudos.md
 | `GET /classification/questions` | Administrador; `status=PENDING`, `AUTOMATIC`, `APPROVED`, `REJECTED` ou `UNCLASSIFIED`, `area` opcional e paginação. Pendentes incluem questões sem sugestão. Não retorna gabarito. |
 | `PUT /classification/questions/:id` | Administrador + CSRF; `{topicIds: string[],status: "APPROVED" ou "REJECTED",revision: number}`. Use revisão 0 quando não há classificação. Aprovação exige 1–12 conteúdos conhecidos da área; rejeição limpa os conteúdos publicados. Conflito: 409. |
 
-`GET /questions` e `/questions/availability` aceitam também `subject=matematica` e `topics=matematica.porcentagem,matematica.regra-de-tres`. Vários conteúdos são combinados por OU, e os demais filtros por E. A disciplina escolhida deve conter todos os conteúdos enviados. Classificações automáticas e aprovadas são consideradas. A ausência dos parâmetros mantém o catálogo por área, incluindo questões sem classificação. DTOs incluem `topics: string[]` com rótulos publicados e `classificationMethod: "automatic" | "reviewed" | null`, sem dados internos de revisão ou gabarito. A atribuição `AUTOMATIC` é feita exclusivamente pelo comando administrativo local; a API de revisão continua exigindo administrador e CSRF para aprovar/rejeitar.
+`GET /questions` e `/questions/availability` aceitam também `subject=matematica` e `topics=matematica.porcentagem,matematica.regra-de-tres`. Vários conteúdos são combinados por OU, e os demais filtros por E. A disciplina escolhida deve conter todos os conteúdos enviados. Classificações automáticas e aprovadas são consideradas. A ausência dos parâmetros mantém o catálogo por área, incluindo questões sem classificação. Esses dois parâmetros permanecem como contrato de API, mas a interface do estudante filtra apenas por área, edição e idioma e exibe somente a área na questão. DTOs incluem `topics: string[]` com rótulos publicados e `classificationMethod: "automatic" | "reviewed" | null`, usados pela curadoria, sem dados internos de revisão ou gabarito. A atribuição `AUTOMATIC` é feita exclusivamente pelo comando administrativo local; a API de revisão continua exigindo administrador e CSRF para aprovar/rejeitar.
 
-`POST /simulados` aceita `subject` e `topics: string[]` opcionais com as mesmas regras. Os parâmetros são salvos em `filters`. O modo `completeExam` rejeita filtros de conteúdo; disponibilidade não anuncia prova completa quando há esses filtros. `/auth/session` e o usuário público da própria sessão incluem `canReviewQuestions`, derivado do papel no servidor; esse campo não é editável pelo cliente.
+`POST /simulados` aceita `subject` e `topics: string[]` opcionais com as mesmas regras. Os parâmetros são salvos em `filters`. A interface de Novo simulado envia apenas área, edição, idioma e quantidade; os filtros de conteúdo seguem aceitos para clientes existentes. O modo `completeExam` rejeita filtros de conteúdo; disponibilidade não anuncia prova completa quando há esses filtros. `/auth/session` e o usuário público da própria sessão incluem `canReviewQuestions`, derivado do papel no servidor; esse campo não é editável pelo cliente.
 
 JSON em todas as operações com body. Respostas privadas usam `Cache-Control: no-store`. IDs são strings UUID. Datas em ISO UTC. Paginação `page` (1–10000), `pageSize` (1–50); padrão 20, ranking 10.
 

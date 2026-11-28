@@ -6,9 +6,9 @@ A taxonomia editorial está em `src/modules/questions/taxonomy.ts`, tomando os [
 
 ## Uso pelo estudante
 
-No Banco de questões ou no primeiro passo de Novo simulado, selecione uma área, uma disciplina e, opcionalmente, um ou mais conteúdos. Sem conteúdo marcado, o filtro inclui todos os conteúdos classificados da disciplina. Com vários conteúdos, basta a questão possuir um deles. Ano, idioma, área e demais filtros continuam sendo combinados por interseção.
+Os filtros por disciplina e conteúdo continuam disponíveis na API e na curadoria. A interface do estudante filtra apenas por área, edição e idioma, e a questão exibe somente a área do conhecimento. Na API, sem conteúdo marcado, o filtro inclui todos os conteúdos classificados da disciplina; com vários conteúdos, basta a questão possuir um deles. Ano, idioma, área e demais filtros são combinados por interseção.
 
-Classificações `AUTOMATIC` e `APPROVED` entram nesses filtros. A questão indica quando o conteúdo foi classificado automaticamente, sem revisão humana. Questões pendentes, rejeitadas ou sem classificação continuam disponíveis nos filtros normais por área. A disponibilidade e a criação de simulados usam a mesma consulta; não há redução silenciosa da quantidade solicitada. Ao escolher um dia do ENEM, a interface limpa os filtros de conteúdo; a API também impede apresentar um treino filtrado por conteúdo como prova completa.
+Classificações `AUTOMATIC` e `APPROVED` entram nesses filtros. A questão indica quando o conteúdo foi classificado automaticamente, sem revisão humana. Questões pendentes, rejeitadas ou sem classificação continuam disponíveis nos filtros normais por área. A disponibilidade e a criação de simulados usam a mesma consulta; não há redução silenciosa da quantidade solicitada. A API também impede apresentar um treino filtrado por conteúdo como prova completa.
 
 ## Classificação automática de todo o catálogo
 
@@ -58,4 +58,4 @@ Cada revisão registra usuário, data e revisão numérica. Alterações simult�
 
 `question_classifications` é uma tabela aditiva ligada a `questions`, com conteúdos, situação, indícios, hash do conteúdo, revisão e autoria da revisão. Os campos legados `Question.subject/topic` permanecem intactos. A classificação não entra no snapshot das alternativas; os filtros escolhidos ficam registrados no JSON do simulado.
 
-`npm run test:integration` cobre autorização, CSRF/origem, validação da taxonomia, conflitos de revisão, filtros/aprovação, disponibilidade, snapshots e invalidação por alteração de conteúdo. `npm run test:browser` cobre seleção por conteúdo, aprovação/correção pela equipe e criação de um simulado com o conteúdo aprovado, usando somente usuários e questões temporários no banco `_test`.
+`npm run test:integration` cobre autorização, CSRF/origem, validação da taxonomia, conflitos de revisão, filtros/aprovação, disponibilidade, snapshots e invalidação por alteração de conteúdo. `npm run test:browser` cobre os filtros por área, a aprovação/correção pela equipe e a criação de um simulado, usando somente usuários e questões temporários no banco `_test`.

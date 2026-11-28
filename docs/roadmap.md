@@ -2,7 +2,7 @@
 
 ## Escopo vigente
 
-Plataforma simplificada por decisão do responsável: **Questões, Simulados e Meu progresso**, conta secundária e gamificação apenas com **XP, nível e sequência**. Entrada direta nas questões e criação de simulado em um formulário. Sem timer de foco, missões, coleta, medalhas, comunidade, ranking ou personalização extensa no frontend. Dados e APIs anteriores permanecem por compatibilidade. Catálogo ENEM.dev com curadoria administrativa. Escopo atual: [../PRODUCT.md](../PRODUCT.md); interface: [direcao-interface.md](direcao-interface.md). Etapas anteriores abaixo são registro histórico, não exigência de reintroduzir telas.
+Plataforma simplificada: **Questões, Simulados, Meu progresso e Ranking**, conta secundária e gamificação apenas com **XP, nível e sequência**. Entrada direta nas questões e criação de simulado em um formulário. Sem timer de foco, missões, coleta, medalhas, comunidade ou personalização extensa no frontend. Dados e APIs anteriores permanecem por compatibilidade. Catálogo ENEM.dev com curadoria administrativa. Escopo atual: [produto.md](produto.md); interface: [interface.md](interface.md). Etapas anteriores abaixo são registro histórico, não exigência de reintroduzir telas.
 
 | Requisito | Entrega atual | Verificação |
 |---|---|---|
@@ -41,7 +41,7 @@ As quatro etapas têm implementação e testes próprios. Convite validado e par
 
 ## Próximas decisões e tarefas
 
-- Filtro por disciplina/conteúdo implementado com classificação semântica automática local e curadoria restrita a administradores. Classificações automáticas entram nos filtros com identificação própria; validação pedagógica e definição de revisores pela equipe continuam pendentes. Ver [conteudos.md](conteudos.md).
+- Filtro por disciplina/conteúdo permanece no contrato da API e na curadoria, com classificação semântica automática local e revisão restrita a administradores. A interface do estudante em Questões e Novo simulado filtra apenas por área, edição e idioma; classificações automáticas continuam identificadas nas questões e na revisão. Validação pedagógica e definição de revisores pela equipe continuam pendentes. Ver [conteudos.md](conteudos.md).
 
 - Testar manualmente o fluxo com a equipe e revisar fidelidade das questões/classificação de áreas.
 - Atualizar o TCC: retirar professores/salas, limitar filtros a metadados reais, distinguir gabarito de explicação e acertos de TRI.
