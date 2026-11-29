@@ -5,7 +5,6 @@ node_modules/
 dist/
 build/
 storage/
-uploads/
 
 # Variáveis de ambiente (NUNCA subir!)
 .env
@@ -27,16 +26,3 @@ prisma/migrations/dev.db*
 # Sistema
 .DS_Store
 Thumbs.db
-
-# Arte de telas aposentadas (perfil/social e tipografia antiga).
-# Mantida no disco para referência; não entra no repositório.
-public/assets/avatars/
-public/assets/noesis-mark.svg
-public/assets/noesis-discovery.svg
-public/assets/academy-banner.svg
-public/assets/fonts/ubuntu-*.woff2
-public/assets/fonts/source-sans-pro-*.woff2
-public/assets/fonts/UBUNTU-LICENCE.txt
-public/assets/fonts/SOURCE-SANS-LICENCE.md
-public/assets/fonts/manifest.json
-public/assets/fonts/README.md

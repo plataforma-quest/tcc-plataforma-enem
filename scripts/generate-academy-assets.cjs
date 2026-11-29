@@ -54,5 +54,4 @@ medals.forEach(([code, title, symbol, outline]) => {
   const body = `<path d="${outline}" fill="#172e36"/><circle cx="80" cy="80" r="46" stroke-width="1"/>${symbols[symbol]}<path d="M57 34h46m-46 92h46"/>`;
   fs.writeFileSync(path.join(root, `medals/piltover_${code}.svg`), svg(`Distinção: ${title}`, body));
 });
-fs.writeFileSync(path.join(root, 'academy-banner.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240"><defs><linearGradient id="b"><stop stop-color="#142d38"/><stop offset="1" stop-color="#305263"/></linearGradient></defs><path fill="url(#b)" d="M0 0h1200v240H0z"/><g fill="none" stroke="#b88450" opacity=".5"><circle cx="1010" cy="110" r="115" stroke-width="5"/><circle cx="1010" cy="110" r="88" stroke-width="2"/><path d="M1010 0v220M900 110h220M0 210h1200M40 185v-70h30v70m15 0v-95h25v95m15 0v-80h35v80m15 0v-115h24v115m15 0v-65h30v65" stroke-width="4"/></g><circle cx="1010" cy="110" r="27" fill="#78d9e8" opacity=".7"/></svg>\n');
-console.log('Created 8 patents, 9 medals and the academy banner.');
+console.log('Created 8 patents and 9 medals.');
