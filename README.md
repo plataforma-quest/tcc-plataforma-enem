@@ -2,7 +2,7 @@
 
 Plataforma de estudo para o ENEM, desenvolvida como trabalho de conclusão de curso na ETEC Abdias do Nascimento em 2026.
 
-O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem quatro telas: Questões, Simulados, Meu progresso e Ranking.
+O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem cinco telas: Questões, Simulados, Meu progresso, Ranking e Perfil.
 
 ## O que dá para fazer
 
@@ -68,7 +68,7 @@ npm run questions:import -- --from-year 2009 --to-year 2023 --language all --sou
 
 O idioma aceita `ingles`, `espanhol`, `none` ou `all`. Em um intervalo, os anos sem a língua estrangeira escolhida ficam apenas com as questões comuns.
 
-O relatório da importação fica em `storage/import-report.json`, com o progresso, a versão da fonte e as falhas por ano. Na revalidação de 12/10/2026 foram percorridas 2.757 referências de 2009 a 2023: 2.637 ficaram disponíveis, 13 foram rejeitadas e 107 ficaram pendentes de revisão. As questões e as imagens ficam no banco e em `storage/media`, fora do Git.
+O relatório da importação fica em `storage/import-report.json`, com o progresso, a versão da fonte e as falhas por ano. As questões e as imagens ficam no banco e em `storage/media`, fora do Git.
 
 ## Sobre os simulados
 
@@ -109,8 +109,6 @@ npm start
 ```
 
 O build gera a pasta `dist/`, e a pasta `public/` também precisa existir para servir a interface. O modo de desenvolvimento não verifica tipos, então use `npm run typecheck` ao alterar o código. O `npm run prisma:studio` abre o banco em uma interface visual.
-
-`npm run achievements:backfill` reconhece conquistas em provas históricas anteriores ao sistema de medalhas. Pode ser repetido sem duplicar conquistas nem conceder XP.
 
 ## Documentação
 
