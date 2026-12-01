@@ -6,15 +6,15 @@ O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interfac
 
 ## O que dá para fazer
 
-Questões. Depois do login, o estudante filtra por área, edição e idioma e responde uma questão por vez, com correção na hora. Em seguida pode revisar o que errou. Não existe tarefa nem avaliação extra depois de responder.
+**Questões.** Depois do login, o estudante filtra por área, edição e idioma e responde uma questão por vez, com correção na hora. Em seguida pode revisar o que errou. A questão exibe apenas a área do conhecimento.
 
-Simulados. A prova é montada em uma tela só, por área, por dia ou com uma configuração própria, indo até 90 questões e 330 minutos. O trabalho fica salvo enquanto ele responde, dá para fechar e continuar depois, e a correção aparece quando a prova termina.
+**Simulados.** A prova é montada em uma tela só, por área, por dia ou com uma configuração própria, indo até 90 questões e 330 minutos. O trabalho fica salvo enquanto ele responde, dá para fechar e continuar depois, e a correção aparece quando a prova termina.
 
-Meu progresso. Mostra respostas, acertos, desempenho por área e disciplina, e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem apenas como incentivo.
+**Meu progresso.** Mostra respostas, acertos, desempenho por área e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem como incentivo.
 
-Ranking. Mostra a comparação por XP entre os estudantes, no período geral ou semanal. A foto, a moldura e as medalhas aparecem ao passar o mouse sobre o nome. Só o nome, a foto, o XP e o nível ficam públicos.
+**Ranking.** Mostra a comparação por XP entre os estudantes, no período geral ou semanal. A foto, a moldura e as medalhas aparecem ao passar o mouse sobre o nome. Só o nome, a foto, o XP e o nível ficam públicos.
 
-Em **Perfil**, o estudante vê sua patente por XP e o progresso das nove medalhas de simulados. Pode enviar ou remover uma foto privada e escolher uma moldura: Essencial desde o início, Órbita com uma medalha e Constelação com três. A participação no ranking continua opcional.
+**Perfil.** O estudante vê sua patente por XP e o progresso das nove medalhas de simulados. Pode enviar ou remover uma foto privada e escolher uma moldura: Essencial desde o início, Órbita com uma medalha e Constelação com três.
 
 Funções como foco, comunidade e missões saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade. O escopo atual está em [docs/produto.md](docs/produto.md), as decisões de interface em [docs/interface.md](docs/interface.md) e o sistema visual em [docs/design.md](docs/design.md).
 
