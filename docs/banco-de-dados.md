@@ -10,7 +10,7 @@ Migrations aditivas `20261018045009_learning_and_social` e `20261018050000_study
 
 `LearningActivity.studyAnswerId` é nullable, único e referencia a resposta avulsa. O CHECK de origem foi estendido: atividade QUESTION referencia exatamente uma tentativa ou uma resposta avulsa; FOCUS permanece vinculado somente à sessão. A migração valida os registros antigos sem reescrevê-los. Gabaritos, snapshots, mídia, sessões e XP existentes são preservados; a migração sobre base legada é testada.
 
-Regras e privacidade em [social-e-aprendizagem.md](social-e-aprendizagem.md). As descrições de MVP abaixo documentam a evolução anterior e não limitam o novo módulo social.
+Regras e privacidade em [social-e-aprendizagem.md](historico/social-e-aprendizagem.md). As descrições de MVP abaixo documentam a evolução anterior e não limitam o novo módulo social.
 
 ## Classificação editorial por conteúdo
 
@@ -83,7 +83,7 @@ A migration aditiva `20261018032715_study_foundation` cria `StudySession`, `Stud
 
 `LearningActivity` registra questão corrigida ou foco confirmado e referencia sua tentativa/sessão. `XpEvent` registra um crédito positivo com versão, origem única por aluno e dia de estudo. `DailyStudy` agrega tempo e respostas por `(userId, day)`; dias usam `America/Sao_Paulo`, semana começa na segunda-feira. Intervalos que atravessam meia-noite são divididos no dia local correto.
 
-A migration copia os valores de XP das tentativas finalizadas, sem conceder `User.xp` legado novamente. Respostas históricas são importadas como atividades para impedir premiar novamente questões já acertadas. A conciliação idempotente também cobre registros legados importados depois da migration e tentativas antigas ainda em andamento. O extrato é a fonte dos totais de XP; `SimuladoAttempt.xpEarned` continua sendo o resultado histórico daquela tentativa. Ver [estudo-e-xp.md](estudo-e-xp.md).
+A migration copia os valores de XP das tentativas finalizadas, sem conceder `User.xp` legado novamente. Respostas históricas são importadas como atividades para impedir premiar novamente questões já acertadas. A conciliação idempotente também cobre registros legados importados depois da migration e tentativas antigas ainda em andamento. O extrato é a fonte dos totais de XP; `SimuladoAttempt.xpEarned` continua sendo o resultado histórico daquela tentativa. Ver [estudo-e-xp.md](historico/estudo-e-xp.md).
 
 Conteúdo e gabarito do snapshot são imutáveis na API. Atualizações no catálogo não mudam histórico. O JSON é validado em código: cinco alternativas distintas, enunciado e conteúdo de cada alternativa.
 

@@ -171,8 +171,8 @@ Filtros começam recolhidos em `details`, com resumo da seleção, e fecham apó
 
 | Limite inclusivo | Comportamento observado |
 | --- | --- |
-| 800px | Gutter do cabeçalho de 1.5rem, quatro links principais em segunda linha sempre visível; gaps menores em navegação, acesso e progresso. Consentimento do ranking em coluna. |
-| 600px | Navegação distribuída em largura total, links de 13px; conta vira ícone com nome acessível. Conteúdo com gutter de 1.25rem, acesso/progresso/áreas em uma coluna, filtros empilhados, início/finalização da prova em largura total. Métricas mantêm três colunas; resumo da correção passa a duas. Botão de consentimento do ranking em largura total; tabela com padding e colunas numéricas menores. |
+| 800px | Gutter do cabeçalho de 1.5rem, quatro links principais em segunda linha sempre visível; gaps menores em navegação, acesso e progresso. Ranking em coluna. |
+| 600px | Navegação distribuída em largura total, links de 13px; conta vira ícone com nome acessível. Conteúdo com gutter de 1.25rem, acesso/progresso/áreas em uma coluna, filtros empilhados, início/finalização da prova em largura total. Métricas mantêm três colunas; resumo da correção passa a duas. Tabela do ranking com padding e colunas numéricas menores. |
 | 360px | Gutter principal de 1rem, navegação em grid de quatro colunas iguais e texto com quebra permitida, incluindo Meu progresso; configuração quantidade/tempo em uma coluna. |
 
 Cabeçalhos e nomes longos podem quebrar; respeitar safe areas e `100svh`. Imagens Markdown são responsivas e tabelas têm rolagem local. Não criar gaveta para acomodar o celular.
@@ -192,7 +192,7 @@ Cantos discretos de 3–6px: tags/progressos usam `tag`, relógio usa `timer`, c
 - **Navegação:** quatro links sans sem índices, ativos por `aria-current="page"`, azul e sublinhado de 2px; mínimo 48px. Abas de acesso, modos de prática e períodos do ranking usam `aria-pressed`. Conta secundária mantém `aria-label` no celular. Curadoria autorizada permanece secundária, sem destino principal adicional.
 - **Questão e metadados:** uma moldura leve para o enunciado; a área do conhecimento é o único metadado exibido na questão do estudante, sem tags de conteúdo. Alternativas têm radio e ação de riscar; seleção azul, acerto verde, erro vermelho. Eliminada usa tracejado, texto riscado e estado acessível. Correção só após resposta avulsa ou prova terminada, sem avaliação de dificuldade. Mapa usa alvos de 44px e `aria-current="step"`, com rótulos textuais dos estados.
 - **Progresso e conta:** XP, nível e sequência com crédito automático, sem coleta. Uma resposta no dia de Brasília mantém a sequência; provas contam após finalizar. XP não é nota do ENEM. Métricas e desempenho usam texto/barra rotulada; detalhes por disciplina são opcionais. Conta contém nome, e-mail e saída; curadoria só para autorizados.
-- **Ranking:** geral e semanal por XP real, com participação opcional e revogável nos dois períodos. Consentimento em superfície suave, regras recolhíveis e ação explícita de participar/sair; informar que participar torna o perfil público e compartilha nome, XP e nível, nunca e-mail ou respostas, mantendo preferências anteriores de compartilhamento. Sair preserva XP e progresso. Semana começa segunda em Brasília; nível considera XP total. Tabela sem pódio, com caption e cabeçalhos de posição/estudante/XP, nome e nível na mesma coluna também no celular, nomes com quebra e números alinhados. Própria linha usa fundo azul suave e indicação textual; própria posição aparece mesmo fora da página. Manter paginação, carregamento, vazio e recuperação de erro.
+- **Ranking:** geral e semanal por XP real, com foto, patente e medalhas. Semana começa segunda em Brasília; nível usa XP total. Tabela sem pódio, com caption e cabeçalhos de posição/estudante/XP, nome e nível na mesma coluna também no celular, nomes com quebra e números alinhados. Própria linha usa fundo azul suave e indicação textual; própria posição aparece mesmo fora da página. Manter paginação, carregamento, vazio e recuperação de erro.
 - **Estados e acessibilidade:** `[hidden]` remove conteúdo da apresentação; carregando, vazio, disponibilidade, autosave e avisos têm mensagens úteis, com `role="status"`/`aria-live` onde implementado. Escritas usam disabled e, no helper de ação, `aria-busy`/“Aguarde…”. Foco de teclado: outline azul de 2px com offset 4px; manter skip link, rótulos, foco após navegação e área interativa mínima de 44px. Não confundir radio de 18px com seu alvo rotulado.
 - **Tema e conteúdo:** `theme.js` aplica preferência antes do CSS; `academy:theme` persiste escolha, com preferência do sistema como fallback. Scripts próprios: `theme.js`, `question-content.js`, `learning.js`, `app.js`; `vendor/markdown-it.js` é dependência do renderer. Markdown passa por `NoesisContent.render`, com allowlist e imagens locais `/media/`; identidades entram como texto, sem HTML arbitrário.
 
@@ -207,7 +207,7 @@ As amostras de componentes seguem as variáveis CSS e os estados descritos acima
 - **Do** renderizar questões por `NoesisContent.render` e identidades como texto.
 
 ### Don't:
-- **Don't** reintroduzir painel, sidebar, foco, comunidade, missões, medalhas, metas ou tarefas de coleta. A extensão aprovada de Ranking não autoriza restaurar os demais módulos retirados.
+- As medalhas e molduras ficam no perfil. Usam o azul da marca, o monograma N e rótulos de estado legíveis nos dois temas.
 - **Don't** restaurar perfil extenso, avaliação de dificuldade, numeração decorativa ou molduras em cada métrica.
 - **Don't** transformar o legado retangular rígido em regra; preservar os cantos discretos e botões sans atuais.
 - **Don't** carregar fontes externas ou inserir Markdown/HTML de conteúdo diretamente com `innerHTML`.

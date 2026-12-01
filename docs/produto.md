@@ -23,8 +23,8 @@ Disciplina e conteúdo continuam disponíveis na API por compatibilidade, mas n�
 - Catálogo local importado da ENEM.dev, com imagens arquivadas e classificação por disciplina e conteúdo.
 - Simulados com snapshots históricos, salvamento automático e correção por acertos, sem TRI.
 - Gamificação com XP, nível e sequência. Uma questão respondida no dia mantém a sequência; simulados contam após a finalização. Visitas, tempo de foco e dias protegidos não contam. Não há tarefas de coleta.
-- Ranking geral e semanal por XP real, com participação opcional e revogável. A semana começa na segunda-feira, no horário de Brasília. Nome, XP e nível ficam públicos apenas com consentimento; e-mail e respostas nunca são expostos.
-- Timer de foco, painel inicial, missões, medalhas, comunidade, metas e personalização extensa foram retirados da experiência do estudante.
+- Ranking geral e semanal por XP real, com foto, patente e medalhas. Semana começa segunda no horário de Brasília. Nome, foto, XP e nível ficam públicos para estudantes.
+- O perfil reúne foto privada, patente por XP, medalhas por desempenho em simulados e molduras liberadas pela quantidade de medalhas. Não é necessário resgatar recompensas.
 - Conta com nome, e-mail e saída. A curadoria fica em acesso secundário, restrito a contas autorizadas. A correção não abre avaliação de dificuldade.
 - Histórico e XP já creditados, autenticação, navegação por hash, acessibilidade por teclado e temas claro/escuro são preservados. Rotas e tabelas legadas permanecem por compatibilidade, mas o frontend não carrega seus módulos.
 - Frontend em JavaScript e CSS puros, com recursos e fontes locais e CSP same-origin.
@@ -39,7 +39,7 @@ O nome Noesis e a base visual foram preservados: branco, preto, azul e fontes lo
 - [api.md](api.md): rotas e contratos.
 - [design.md](design.md): sistema visual.
 - [interface.md](interface.md): decisões de interface.
-- [estudo-e-xp.md](estudo-e-xp.md): regras de XP e sequência.
+- [estudo-e-xp.md](historico/estudo-e-xp.md): regras de XP e sequência.
 
 ## Princípios
 

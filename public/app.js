@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const labels = { LINGUAGENS: 'Linguagens', HUMANAS: 'Ciências Humanas', NATUREZA: 'Ciências da Natureza', MATEMATICA: 'Matemática' };
 let session = null, exams = [], currentAttempt = null, countdown = null;
 let questionPage = 1, simuladoPage = 1;
+let simuladoListVersion = 0;
 let saving = 0, finishing = false;
 let attemptIndex = 0, browseQuery = null, browseTotal = 0, browseVersion = 0;
 let currentResult = null, resultIndex = 0;
@@ -49,10 +50,9 @@ function showSession() {
   if (!session?.user.canReviewQuestions) { $('review').hidden = true; $('review-question').replaceChildren(); $('review-form').hidden = true; reviewQuestion = null; reviewVersion++; }
   if (session) { $('profile-name').value = session.user.name; $('profile-email').textContent = session.user.email; }
   else {
-    rankingVersion++; rankingSettings = null; rankingPage = 1; rankingPeriod = 'all';
-    $('ranking-rows').replaceChildren(); $('ranking-own').hidden = true; $('ranking-results').hidden = true;
-    $('ranking-status').textContent = ''; $('ranking-pagination').hidden = true; $('ranking-retry').hidden = true;
-    $('ranking-participation').disabled = true;
+    resetProfile();
+    simuladoListVersion++;
+    rankingVersion++; rankingPage = 1; rankingPeriod = 'all';
     clearInterval(countdown); progressVersion++; currentAttempt = null; currentResult = null; browseReview = false; browseQuery = null; browseVersion++;
     $('question-list').replaceChildren(); $('question-browser').hidden = true; $('study-streak').textContent = '';
     $('continue-study').hidden = true; $('profile-form').reset(); $('profile-email').textContent = '';
@@ -83,11 +83,12 @@ function syncTheme() {
   document.querySelector('meta[name=theme-color]').content = dark ? '#17191c' : '#ffffff';
 }
 function authTab(tab) { $('login-form').hidden = tab !== 'login'; $('register-form').hidden = tab !== 'register'; document.querySelectorAll('[data-auth]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.auth === tab))); }
+bindProfile();
 function metric(container, value, label) { const node = element('div', undefined, 'metric'); node.append(element('strong', value), element('span', label)); container.append(node); }
 function formattedDate(value) { return new Date(value).toLocaleString('pt-BR'); }
 function percentage(value) { return `${value.toFixed(1)}%`; }
 function mediaText(container, text) { window.NoesisContent.render(container, text); }
-function questionCard(item, mode = 'browse', onAnswered) {
+function questionCard(item, mode = 'browse') {
   const content = item.content, card = element('article', undefined, 'card question');
   card.append(element('h3', `${item.position ? `${item.position}. ` : ''}${content.title}`), element('p', labels[item.area] || '', 'muted'));
   const context = element('div'); mediaText(context, content.context); card.append(context);
@@ -141,7 +142,7 @@ function questionCard(item, mode = 'browse', onAnswered) {
     card.append(element('p', `Sua resposta: ${item.selectedKey || 'não respondida'} • Gabarito: ${item.correctKey}`, 'muted'));
     if (item.explanation) card.append(element('p', item.explanation, 'text'));
   }
-  if (mode === 'study') window.NoesisLearning.attach(card, item, { api, notice, onAnswered: result => { reviewSolved = browseReview && result.isCorrect; void loadSimpleProgress().catch(() => {}); onAnswered?.(result); } });
+  if (mode === 'study') window.NoesisLearning.attach(card, item, { api, notice, onAnswered: result => { reviewSolved = browseReview && result.isCorrect; void loadSimpleProgress().catch(() => {}); } });
   return card;
 }
 async function loadSimpleProgress() {
@@ -275,7 +276,7 @@ function invalidateCatalog() {
   $('browse').disabled = !ready; $('catalog-filter-help').textContent = ready ? 'Aplique os filtros para ver as questões.' : 'Escolha uma área e uma edição.';
 }
 async function loadExams() {
-  const [data, contents] = await Promise.all([api('/exams'), api('/questions/taxonomy')]); exams = data.exams; taxonomy = contents.subjects;
+  exams = (await api('/exams')).exams;
   for (const prefix of ['', 'catalog-']) {
     const previous = $(prefix + 'year').value; $(prefix + 'year').replaceChildren();
     for (const exam of exams) { const option = element('option', exam.year); option.value = exam.year; $(prefix + 'year').append(option); }
@@ -285,13 +286,22 @@ async function loadExams() {
 }
 function listRow(title, detail, action, handler) { const row = element('div', undefined, 'card row'); const text = element('div'); text.append(element('strong', title), element('div', detail, 'muted')); const button = element('button', action, 'secondary'); button.addEventListener('click', run(() => busy(button, handler))); row.append(text, button); return row; }
 async function loadSimulados(append = false) {
-  if (!append) { simuladoPage = 1; $('simulado-list').replaceChildren(); }
-  const data = await api(`/simulados?page=${simuladoPage}&pageSize=10`);
+  const more = $('more-simulados');
+  if (append && more.disabled) return;
+  const version = ++simuladoListVersion;
+  const page = append ? simuladoPage + 1 : 1;
+  more.disabled = true;
+  if (!append) { more.hidden = true; $('simulado-list').replaceChildren(); }
+  let data;
+  try { data = await api(`/simulados?page=${page}&pageSize=10`); }
+  finally { if (version === simuladoListVersion) more.disabled = false; }
+  if (version !== simuladoListVersion) return;
+  simuladoPage = page;
   if (!data.total) $('simulado-list').append(element('p', 'Você ainda não tem simulados. Use Novo simulado para começar.', 'empty-state'));
   for (const s of data.simulados) $('simulado-list').append(listRow(s.title, `${formattedDate(s.createdAt)} • ${s.durationMin} min`, s.attempt ? s.attempt.status === 'FINISHED' ? 'Ver resultado' : 'Continuar' : 'Iniciar', async () => {
     const attempt = s.attempt || await api(`/simulados/${s.id}/attempts`, 'POST', {}); await openAttempt(attempt.id);
   }));
-  $('more-simulados').hidden = simuladoPage * 10 >= data.total;
+  more.hidden = page * 10 >= data.total;
 }
 async function openAttempt(id, token) {
   const attempt = await api(`/attempts/${id}`);
@@ -359,6 +369,7 @@ async function browse(page = 1) {
   params.set('page', String(page));
   const data = await api(browseReview ? `/users/me/review-questions?page=${page}&pageSize=1` : `/questions?${params}`);
   if (version !== browseVersion) return;
+  if (data.total && page > data.total) return browse(data.total);
   questionPage = page; browseQuery = params.toString(); browseTotal = data.total; reviewSolved = false;
   $('question-browser').hidden = false;
   $('question-list').replaceChildren(...data.questions.map(q => questionCard(q, 'study')));
@@ -383,6 +394,7 @@ async function route() {
   if (view === 'result' && id) { await openResult(id, token); return; }
   if (view === 'attempt' || view === 'result') { showView('simulados'); await loadSimulados(); return; }
   showView(view);
+  if (view === 'profile') await loadProfile();
   if (view === 'study') await updateAvailability();
   if (view === 'questions') {
     void loadSimpleProgress().catch(() => {});
@@ -395,25 +407,15 @@ async function route() {
   if (view === 'ranking') { rankingPage = 1; await loadRanking(); }
   if (view === 'review') { reviewPage = 1; await loadReview(); }
 }
-function renderRankingConsent() {
-  const button = $('ranking-participation');
-  button.disabled = rankingChanging || !rankingSettings?.eligible;
-  button.textContent = !rankingSettings?.eligible ? 'Exclusivo para estudantes' : rankingSettings.participating ? 'Sair do ranking' : 'Participar dos rankings';
-  button.classList.toggle('secondary', Boolean(rankingSettings?.participating));
-  $('ranking-consent-text').textContent = !rankingSettings?.eligible ? 'Você pode consultar a classificação. A participação é exclusiva para contas de estudante.' : rankingSettings.participating
-    ? 'Você participa dos rankings geral e semanal. Pode sair quando quiser, sem perder seu progresso.'
-    : 'Você está fora dos rankings. Ao participar, seu perfil fica público e compartilha seu nome, XP e nível.';
-}
 async function loadRanking() {
   const version = ++rankingVersion, navigation = navigationVersion;
   $('ranking-results').hidden = true; $('ranking-pagination').hidden = true; $('ranking-own').hidden = true; $('ranking-retry').hidden = true;
   $('ranking-status').textContent = 'Carregando ranking…'; $('ranking-results').setAttribute('aria-busy', 'true');
-  $('ranking-participation').disabled = true; $('ranking-refresh').disabled = true;
+  $('ranking-status').textContent = 'Carregando ranking…'; $('ranking-results').setAttribute('aria-busy', 'true');
   for (const period of ['all', 'week']) $('ranking-' + period).setAttribute('aria-pressed', String(period === rankingPeriod));
   try {
-    const [settings, data] = await Promise.all([api('/users/me/ranking'), api(`/ranking?period=${rankingPeriod}&page=${rankingPage}&pageSize=10`)]);
+    const data = await api(`/ranking?period=${rankingPeriod}&page=${rankingPage}&pageSize=10`);
     if (version !== rankingVersion || navigation !== navigationVersion || !session) return;
-    rankingSettings = settings; renderRankingConsent();
     if (rankingPage > Math.max(1, Math.ceil(data.total / data.pageSize))) { rankingPage = Math.max(1, Math.ceil(data.total / data.pageSize)); await loadRanking(); return; }
     const number = value => value.toLocaleString('pt-BR');
     const date = day => new Date(day + 'T12:00:00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: data.timeZone });
@@ -423,7 +425,13 @@ async function loadRanking() {
       const row = element('tr'); if (student.isMe) row.className = 'ranking-is-me';
       const position = element('td', `${number(student.position)}º`, 'ranking-position');
       const identity = element('th'); identity.scope = 'row';
-      identity.append(element('span', student.name, 'ranking-name'));
+      const avatar = element('img', undefined, 'ranking-avatar');
+      avatar.src = student.photoUrl || '/assets/logo.svg'; avatar.alt = ''; avatar.width = 28; avatar.height = 28;
+      const name = element('span', student.name, 'ranking-name');
+      const card = element('div', undefined, 'ranking-card');
+      card.append(element('strong', student.name), element('p', `${student.level.title} · ${number(student.xp)} XP`),
+        element('p', `${student.medalCount} medalha(s) · moldura ${student.frame}`));
+      identity.append(avatar, name, card);
       if (student.isMe) identity.append(element('span', 'Você', 'ranking-you'));
       identity.append(element('span', student.patent.title, 'ranking-level'));
       row.append(position, identity, element('td', number(student.xp), 'ranking-xp')); return row;
@@ -439,8 +447,6 @@ async function loadRanking() {
     $('ranking-previous').disabled = data.page <= 1; $('ranking-next').disabled = data.page * data.pageSize >= data.total;
   } catch (error) {
     if (version !== rankingVersion || navigation !== navigationVersion || !session) return;
-    rankingSettings = null; $('ranking-consent-text').textContent = 'Não foi possível consultar sua participação. Tente novamente.';
-    $('ranking-participation').textContent = 'Indisponível';
     $('ranking-status').textContent = 'Não foi possível carregar o ranking. Tente novamente.'; $('ranking-retry').hidden = false;
   } finally {
     if (version === rankingVersion && navigation === navigationVersion) { $('ranking-refresh').disabled = false; $('ranking-results').removeAttribute('aria-busy'); }
@@ -451,8 +457,12 @@ async function loadReview() {
   $('review-previous').disabled = true; $('review-next').disabled = true; $('review-position').textContent = 'Carregando fila…';
   const params = new URLSearchParams({ page: String(reviewPage), pageSize: '1', status: $('review-status').value });
   if ($('review-area').value) params.set('area', $('review-area').value);
-  const data = await api('/classification/questions?' + params);
+  const [data, subjects] = await Promise.all([
+    api('/classification/questions?' + params),
+    taxonomy.length ? taxonomy : api('/questions/taxonomy').then(contents => contents.subjects),
+  ]);
   if (version !== reviewVersion || !session?.user.canReviewQuestions) return;
+  taxonomy = subjects;
   reviewTotal = data.total;
   if (reviewPage > Math.max(1, reviewTotal)) { reviewPage = Math.max(1, reviewTotal); await loadReview(); return; }
   reviewQuestion = data.questions[0] || null;
@@ -504,18 +514,7 @@ for (const [form, endpoint] of [['login-form', 'login'], ['register-form', 'regi
 $('logout').addEventListener('click', run(() => busy($('logout'), async () => {
   await api('/auth/logout', 'POST', {}); session = null; navigationVersion++; history.replaceState(null, '', '/'); authTab('login'); showSession(); notice('Você saiu da conta. Até o próximo treino!');
 })));
-$('profile-form').addEventListener('submit', run(event => busy(event.submitter, async () => { session.user = await api('/users/me', 'PATCH', { name: $('profile-name').value }); showSession(); notice('Nome atualizado.'); })));
-$('ranking-participation').addEventListener('click', run(async () => {
-  if (rankingChanging || !rankingSettings?.eligible) return;
-  rankingChanging = true;
-  try { await busy($('ranking-participation'), async () => {
-  const participating = !rankingSettings.participating, navigation = navigationVersion;
-  await api('/users/me/ranking', 'PUT', { participating });
-  if (navigation !== navigationVersion || !session) return;
-  rankingPage = 1; await loadRanking();
-  if (navigation === navigationVersion && session) notice(participating ? 'Você entrou nos rankings geral e semanal.' : 'Você saiu dos rankings. Seu XP e progresso foram mantidos.');
-  }); } finally { rankingChanging = false; if (rankingSettings && session) renderRankingConsent(); else $('ranking-participation').disabled = true; }
-}));
+$('profile-form').addEventListener('submit', run(event => busy(event.submitter, async () => { session.user = await api('/users/me', 'PATCH', { name: $('profile-name').value }); showSession(); $('profile-display-name').textContent = session.user.name; notice('Nome atualizado.'); })));
 for (const period of ['all', 'week']) $('ranking-' + period).addEventListener('click', run(async () => { rankingPeriod = period; rankingPage = 1; await loadRanking(); }));
 for (const id of ['ranking-refresh', 'ranking-retry']) $(id).addEventListener('click', run(loadRanking));
 for (const [id, delta] of [['ranking-previous', -1], ['ranking-next', 1]]) $(id).addEventListener('click', run(async () => {
@@ -558,7 +557,7 @@ for (const [id, delta] of [['previous-attempt', -1], ['next-attempt', 1]]) $(id)
   if (saving || finishing) return; attemptIndex = Math.max(0, Math.min(currentAttempt.items.length - 1, attemptIndex + delta)); renderAttemptQuestion(true);
 });
 for (const [id, delta] of [['previous-result', -1], ['next-result', 1]]) $(id).addEventListener('click', () => { resultIndex += delta; renderResultQuestion(); });
-$('more-simulados').addEventListener('click', run(() => { simuladoPage++; return loadSimulados(true); }));
+$('more-simulados').addEventListener('click', run(() => loadSimulados(true)));
 $('finish').addEventListener('click', run(() => finishAttempt()));
 document.querySelectorAll('[data-auth]').forEach(button => button.addEventListener('click', () => authTab(button.dataset.auth)));
 $('theme-toggle').addEventListener('click', () => {

@@ -2,7 +2,7 @@
 
 ## Escopo vigente
 
-Plataforma simplificada: **Questões, Simulados, Meu progresso e Ranking**, conta secundária e gamificação apenas com **XP, nível e sequência**. Entrada direta nas questões e criação de simulado em um formulário. Sem timer de foco, missões, coleta, medalhas, comunidade ou personalização extensa no frontend. Dados e APIs anteriores permanecem por compatibilidade. Catálogo ENEM.dev com curadoria administrativa. Escopo atual: [produto.md](produto.md); interface: [interface.md](interface.md). Etapas anteriores abaixo são registro histórico, não exigência de reintroduzir telas.
+Plataforma com quatro destinos principais: **Questões, Simulados, Meu progresso e Ranking**. O perfil reúne foto privada, patente por XP, medalhas de simulados e molduras desbloqueáveis. O catálogo ENEM.dev tem curadoria administrativa. Escopo atual: [produto.md](produto.md); interface: [interface.md](interface.md). As etapas anteriores abaixo são registro histórico.
 
 | Requisito | Entrega atual | Verificação |
 |---|---|---|
@@ -32,9 +32,9 @@ Plataforma simplificada: **Questões, Simulados, Meu progresso e Ranking**, cont
 
 ## Ampliação da gamificação Noesis
 
-1. **Base implementada:** sessão de foco independente do prazo de prova, pausa/retomada/reinício/finalização, barra animada com movimento reduzido, histórico e resumo diário/semanal/total. Extrato único de XP, preservação histórica, primeiro acerto e revisão de erro com limites. Regras e API: [estudo-e-xp.md](estudo-e-xp.md).
-2. **Engajamento implementado:** quatro missões diárias, quatro semanais, duas especiais, meta diária, presença separada, sequência e melhor sequência, calendário, seis marcos com distinções, proteção limitada e resgate idempotente. Integra eventos e agregados da etapa 1. Ver [jornada.md](jornada.md).
-3. **Social implementado:** amizades, identificadores, perfis com privacidade, Ágoras, metas coletivas, convites válidos, metas pessoais e ranking semanal paginado. Salas ao vivo permanecem futuras. Ver [social-e-aprendizagem.md](social-e-aprendizagem.md).
+1. **Base implementada:** sessão de foco independente do prazo de prova, pausa/retomada/reinício/finalização, barra animada com movimento reduzido, histórico e resumo diário/semanal/total. Extrato único de XP, preservação histórica, primeiro acerto e revisão de erro com limites. Regras e API: [estudo-e-xp.md](historico/estudo-e-xp.md).
+2. **Engajamento implementado:** quatro missões diárias, quatro semanais, duas especiais, meta diária, presença separada, sequência e melhor sequência, calendário, seis marcos com distinções, proteção limitada e resgate idempotente. Integra eventos e agregados da etapa 1. Ver [jornada.md](historico/jornada.md).
+3. **Social implementado:** amizades, identificadores, perfis com privacidade, Ágoras, metas coletivas, convites válidos, metas pessoais e ranking semanal paginado. Salas ao vivo permanecem futuras. Ver [social-e-aprendizagem.md](historico/social-e-aprendizagem.md).
 4. **Aprendizagem implementada na base:** resposta avulsa e correção, avaliação percebida de 0 a 10 após responder, excluída da prova, revisão de erros e desempenho por disciplina. Recomendações adaptativas permanecem futuras; classificação pedagógica não é inferida da média percebida.
 
 As quatro etapas têm implementação e testes próprios. Convite validado e participação em Ágora desbloqueiam recompensas únicas coletáveis. A revisão geral simplificou navegação, início, filtros e timer e reuniu os históricos em Meu progresso.

@@ -70,6 +70,14 @@ test('academy HTTP, atomic unlocks, concurrent finishes, historical backfill and
     await db.user.deleteMany({ where: { id: { in: users } } }); await db.question.deleteMany({ where: { id: { in: questionIds } } }); await db.$disconnect();
   });
   const historical = await register(), student = await register(), concurrent = await register();
+  await t.test('profile customization requires session, valid image and earned frames', async () => {
+    assert.equal((await call(null, '/users/me/photo')).status, 401);
+    assert.equal((await call(student, '/users/me/photo')).status, 404);
+    assert.equal((await call(student, '/users/me/photo', 'PUT', { image: 'AAAA' })).status, 400);
+    assert.equal((await call(student, '/users/me/frame', 'PUT', { frame: 'orbita' })).status, 403);
+    assert.equal((await call(student, '/users/me/frame', 'PUT', { frame: 'base' })).status, 200);
+    assert.equal((await call({ cookie: student.cookie }, '/users/me/frame', 'PUT', { frame: 'base' })).status, 403);
+  });
   await t.test('public catalog and private access', async () => {
     const catalog = await call(null, '/achievements'); assert.equal(catalog.data.achievements.length, 9); assert.equal(catalog.data.patents.length, 8);
     assert.ok(catalog.data.achievements.every(a => a.xpReward === 0)); assert.equal((await call(null, '/users/me/achievements')).status, 401);

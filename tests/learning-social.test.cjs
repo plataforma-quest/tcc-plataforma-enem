@@ -104,9 +104,8 @@ test('study mode and social features preserve ownership, privacy and reward inte
     for(let i=0;i<10;i++){const answer=await db.studyAnswer.create({data:{userId:c.id,questionId:questions[i],requestKey:randomUUID(),selectedKey:'B',isCorrect:true}});await db.learningActivity.create({data:{userId:c.id,sourceKey:'referral-test:'+answer.id,kind:'QUESTION',questionId:questions[i],studyAnswerId:answer.id,isCorrect:true,occurredAt:i<5?new Date(Date.now()-86400000):now,day:i<5?yesterday:day,area:'MATEMATICA'}});}
     await ok(a,'/social/me');const reward=(await ok(a,'/engagement')).rewards.find(r=>r.code==='VALID_INVITE');assert.equal(reward.state,'READY');await ok(a,`/engagement/rewards/${reward.id}/claim`,'POST',{});await ok(a,'/social/me');assert.equal((await ok(a,`/engagement/rewards/${reward.id}/claim`,'POST',{})).xpEarned,0);
   });
-  await t.test('global ranking honors opt-in sharing and friend removal hides friend-only profiles',async()=>{
-    await ok(a,'/social/me','PATCH',{shareXp:false});assert.equal((await ok(null,'/ranking')).ranking.some(r=>r.name==='Estudante 0'),false);
-    await ok(a,'/social/me','PATCH',{shareXp:true});const rank=await ok(null,'/ranking?pageSize=50');assert.ok(rank.ranking.some(r=>r.name==='Estudante 0'));assert.equal(JSON.stringify(rank).includes('example.com'),false);
+  await t.test('global ranking includes students automatically',async()=>{
+    const rank=await ok(null,'/ranking?pageSize=50');assert.ok(rank.ranking.some(r=>r.name==='Estudante 0'));assert.equal(JSON.stringify(rank).includes('example.com'),false);
     await ok(a,'/social/friends/'+b.id,'DELETE',{});assert.equal((await call(a,'/social/profiles/'+b.id)).status,404);
   });
   await t.test('review lists only the owner latest mistakes and progress counts each question once',async()=>{

@@ -4,14 +4,21 @@
 
 A interface atual tem Questões, Simulados, Meu progresso, Ranking e conta secundária. Foco, missões, comunidade e dificuldade permanecem como APIs históricas, sem telas nem chamadas pelo frontend simplificado. [produto.md](produto.md) é a referência de escopo atual.
 
+## Perfil e conquistas
+
+O perfil privado usa `GET /users/me/achievements` (medalhas, patente por XP, molduras e data da foto).
+`PUT /users/me/frame` recebe `{"frame":"orbita"}`; `base`, `orbita` e `constelacao` exigem respectivamente 0, 1 e 3 medalhas.
+`PUT /users/me/photo` recebe `{"image":"<base64>"}` de um JPEG/PNG de até 2 MiB. O servidor recorta e regrava a imagem como JPEG 320×320 sem metadados.
+`GET /users/me/photo` entrega a foto exclusivamente à própria sessão; `DELETE /users/me/photo` restaura a marca padrão. As escritas exigem CSRF.
+
 ## Ranking geral e semanal
 
 - `GET /ranking?period=all|week&page=1&pageSize=10` (público; padrão `all`, até 50 por página): retorna `{period,page,pageSize,total,ranking,me,weekStart,weekEnd,timeZone}`. Cada linha: `{name,xp,position,patent,isMe}`. `me` contém a própria posição, mesmo fora da página, apenas para sessão participante; sem sessão é null. IDs e e-mails não são publicados. `patent` usa XP total também no semanal.
 - `GET /users/me/ranking` (sessão): `{eligible,participating}` sem criar perfil. Somente estudantes participam.
-- `PUT /users/me/ranking` (sessão + CSRF + JSON): `{participating:boolean}`. Reutiliza consentimento de `SocialProfile`: entrar define `visibility=PUBLIC,shareXp=true`, sair define `shareXp=false` sem mudar outras preferências ou apagar XP. A tela informa que o perfil se torna público e preferências anteriores de compartilhamento permanecem válidas. Sem novas tabelas.
-- Somente estudantes com perfil público e consentimento de XP aparecem, incluindo quem tem 0 XP. XP vem exclusivamente de `XpEvent`; nunca de `User.xp`, `RankingEntry` ou valores enviados pelo navegador. A entrada reconcilia os créditos históricos do próprio usuário.
+- O ranking é automático para todos os estudantes. A rota `GET /users/me/ranking` informa apenas elegibilidade. Não existe mais opção de sair.
+- O ranking inclui todos os estudantes automaticamente, com nome, foto, XP e nível. E-mail e respostas nunca são exibidos. XP vem exclusivamente de `XpEvent`; nunca de `User.xp`, `RankingEntry` ou valores enviados pelo navegador. A entrada reconcilia os créditos históricos do próprio usuário.
 - Geral soma todos os créditos preservados. Semanal soma créditos com `day` de segunda até hoje em `America/Sao_Paulo` e `earnedAt` não futuro; a semana termina domingo. Virada semanal não altera créditos. Empates: criação da conta crescente e ID crescente. Consulta de linhas, total e posição pessoal usa snapshot consistente do banco.
-- A tela em `/#/ranking` oferece consentimento, alternância de período, atualização, paginação, estado vazio e recuperação de erro. Não carrega as APIs sociais antigas.
+- A tela em `/#/ranking` oferece alternância de período, atualização, paginação, estado vazio e recuperação de erro. Não carrega as APIs sociais antigas.
 
 `GET /users/me/progress` exige sessão e retorna:
 
@@ -29,11 +36,11 @@ XP vem de `XpEvent`, incluindo valores históricos preservados. Níveis reutiliz
 
 ## APIs das etapas anteriores
 
-Estudo avulso, dificuldade percebida, revisão de erros, metas, amizades, perfis e Ágoras: [social-e-aprendizagem.md](social-e-aprendizagem.md). Escritas seguem a autenticação por cookie, CSRF e proteção de origem existentes. O ranking geral agora respeita perfil público e consentimento para compartilhar XP.
+Estudo avulso, dificuldade percebida, revisão de erros, metas, amizades, perfis e Ágoras: [social-e-aprendizagem.md](historico/social-e-aprendizagem.md). Escritas seguem a autenticação por cookie, CSRF e proteção de origem existentes. O ranking geral agora é automático para estudantes.
 
-Sessões de foco, resumo de tempo, extrato de XP e contratos de controle: [estudo-e-xp.md](estudo-e-xp.md#api). Todas essas rotas usam a autenticação e a proteção CSRF existentes.
+Sessões de foco, resumo de tempo, extrato de XP e contratos de controle: [estudo-e-xp.md](historico/estudo-e-xp.md#api). Todas essas rotas usam a autenticação e a proteção CSRF existentes.
 
-Missões, calendário, sequência e recompensas: [jornada.md](jornada.md#api). `GET /engagement` consulta o progresso privado; `POST /engagement/rewards/:id/claim` coleta uma recompensa pronta com JSON `{}` e CSRF. XP nunca é recebido do cliente.
+Missões, calendário, sequência e recompensas: [jornada.md](historico/jornada.md#api). `GET /engagement` consulta o progresso privado; `POST /engagement/rewards/:id/claim` coleta uma recompensa pronta com JSON `{}` e CSRF. XP nunca é recebido do cliente.
 
 ## Filtros de conteúdo e revisão editorial
 

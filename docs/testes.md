@@ -3,7 +3,8 @@
 ## Plataforma simplificada — verificação vigente
 
 - `npm run typecheck` e sintaxe de `public/app.js`, `public/learning.js`, `public/theme.js` aprovados.
-- `npm test`: 32 testes aprovados, oito grupos PostgreSQL pulados nesse comando sem `TEST_DATABASE_URL`; `npm run test:integration` executou 68 testes aprovados, sem falhas ou skips, no banco separado `_test`.
+- `npm test`: 32 testes aprovados. Sem `TEST_DATABASE_URL`, nove grupos que usam PostgreSQL são pulados. `npm run test:integration` executou 69 testes no banco separado `_test`, sem falhas nem testes pulados.
+- A suíte de navegador simula uma falha ao carregar a segunda página de simulados e verifica que uma nova tentativa recupera a mesma página.
 - Novo `tests/simple-progress.test.cjs`: sequência simples por dias com questões, repetição no mesmo dia, dia atual pendente, quebra após falta, fronteira de Brasília, isolamento, XP vindo do ledger e ausência de coleta/geração de recompensas na leitura.
 - Novo fluxo `tests/browser.cjs`, aprovado em 1280/390 e 768/320px: entrada direta, quatro destinos, filtros, correção/XP, revisão de erros, formulário único de simulado, bloqueio de cobertura insuficiente, autosave/recarga/riscos, resultado, conta, saída/entrada, tema persistido, ranking e curadoria restrita. Verifica que não há chamadas a foco, jornada, social, conquistas ou questão diária; não há requisições externas ou vazamento de gabarito.
 - Capturas atuais em `storage/previews/simple-*.png`. A junção de palavras no título de acesso mobile foi corrigida, testada e confirmada em 1280/390px.

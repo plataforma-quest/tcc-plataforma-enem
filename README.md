@@ -12,11 +12,11 @@ Simulados. A prova é montada em uma tela só, por área, por dia ou com uma con
 
 Meu progresso. Mostra respostas, acertos, desempenho por área e disciplina, e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem apenas como incentivo.
 
-Ranking. Mostra a comparação por XP entre os estudantes que escolheram participar, no período geral ou semanal. A participação é opcional e pode ser revogada, e só o nome, o XP e o nível ficam públicos.
+Ranking. Mostra a comparação por XP entre os estudantes, no período geral ou semanal. A foto, a moldura e as medalhas aparecem ao passar o mouse sobre o nome. Só o nome, a foto, o XP e o nível ficam públicos.
 
-A conta guarda nome, e-mail e saída. O visual tem tema claro e escuro, fontes locais e as imagens das questões, e funciona no computador e no celular. A correção conta acertos, sem TRI, e o gabarito aparece no resultado.
+Em **Perfil**, o estudante vê sua patente por XP e o progresso das nove medalhas de simulados. Pode enviar ou remover uma foto privada e escolher uma moldura: Essencial desde o início, Órbita com uma medalha e Constelação com três. A participação no ranking continua opcional.
 
-Funções como foco, comunidade, missões e medalhas saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade, e os documentos que falam delas são históricos. O escopo atual está em [docs/produto.md](docs/produto.md), as decisões de interface em [docs/interface.md](docs/interface.md) e o sistema visual em [docs/design.md](docs/design.md).
+Funções como foco, comunidade e missões saíram da interface nesta versão. Os dados e as rotas dessas etapas continuam no banco por compatibilidade. O escopo atual está em [docs/produto.md](docs/produto.md), as decisões de interface em [docs/interface.md](docs/interface.md) e o sistema visual em [docs/design.md](docs/design.md).
 
 ## Como rodar
 
@@ -110,7 +110,7 @@ npm start
 
 O build gera a pasta `dist/`, e a pasta `public/` também precisa existir para servir a interface. O modo de desenvolvimento não verifica tipos, então use `npm run typecheck` ao alterar o código. O `npm run prisma:studio` abre o banco em uma interface visual.
 
-Existe ainda o `npm run achievements:backfill`, que reconhece conquistas de dados antigos. Ele é idempotente e não é necessário para estudar, porque as conquistas não aparecem mais na interface.
+`npm run achievements:backfill` reconhece conquistas em provas históricas anteriores ao sistema de medalhas. Pode ser repetido sem duplicar conquistas nem conceder XP.
 
 ## Documentação
 
@@ -123,7 +123,7 @@ Existe ainda o `npm run achievements:backfill`, que reconhece conquistas de dado
 - [Integrações externas](docs/integracoes-externas.md)
 - [Classificação e curadoria de conteúdos](docs/conteudos.md)
 - [Qualidade do catálogo](docs/qualidade-catalogo.md)
-- [XP, níveis e estudo](docs/estudo-e-xp.md)
+- [Histórico das regras de estudo e XP](docs/historico/estudo-e-xp.md)
 - [Roadmap, escopo e pendências](docs/roadmap.md)
 - [Testes e resultados verificados](docs/testes.md)
 

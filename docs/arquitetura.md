@@ -40,7 +40,7 @@ Rotas → Zod/autenticação → serviço do módulo → Prisma/PostgreSQL. O im
 - Filtros do catálogo e dos simulados compartilham a resolução de áreas por ano/dia. A seleção por dia exige cotas balanceadas; prova completa exige cobertura suficiente de uma única edição.
 - Riscos ficam no localStorage com chave por usuário/tentativa/item; não alteram respostas ou correção.
 - Missões são atualizadas dentro das transações de correção e confirmação de foco. A consulta da jornada também concilia o histórico. Conclusões são preservadas após a virada de período; recompensas só entram no extrato após POST de coleta, sob bloqueio do usuário e origem única. O histórico antigo pode desbloquear marcos/especiais; não recria missões diárias de períodos passados.
-- Sequência deriva de dias de estudo qualificados persistentes e proteções registradas. Presença não qualifica o dia. Uma falta pode ser protegida ao retomar após pelo menos 3 dias, uma vez por mês do dia perdido. Dias protegidos mantêm a continuidade, sem aumentar a quantidade de dias estudados. Sem cron, WebSocket ou serviço adicional. Ver [jornada.md](jornada.md).
+- Sequência deriva de dias de estudo qualificados persistentes e proteções registradas. Presença não qualifica o dia. Uma falta pode ser protegida ao retomar após pelo menos 3 dias, uma vez por mês do dia perdido. Dias protegidos mantêm a continuidade, sem aumentar a quantidade de dias estudados. Sem cron, WebSocket ou serviço adicional. Ver [jornada.md](historico/jornada.md).
 
 ## Segurança
 

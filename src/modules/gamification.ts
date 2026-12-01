@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { Prisma, type PrismaClient } from '@prisma/client';
-import { asyncRoute } from '../lib/http';
-import { authenticated, requireAuth } from './auth';
+import { asyncRoute, HttpError } from '../lib/http';
+import { authenticated, requireAuth, requireCsrf } from './auth';
+import { z } from 'zod';
 
 // Progression uses the XP ledger (including preserved historical attempt credits).
 export const patents = [
@@ -95,16 +96,41 @@ export async function backfillAchievements(db: PrismaClient, userId?: string) {
 
 export function gamificationRoutes(db: PrismaClient): Router {
   const router = Router();
+  const frames = [
+    { code: 'base', name: 'Essencial', required: 0 },
+    { code: 'orbita', name: 'Órbita', required: 1 },
+    { code: 'constelacao', name: 'Constelação', required: 3 },
+  ];
+  router.put('/users/me/frame', requireCsrf, asyncRoute(async (req, res) => {
+    const userId = authenticated(res).user.id;
+    const { frame } = z.object({ frame: z.enum(['base', 'orbita', 'constelacao']) }).strict().parse(req.body);
+    const earned = await db.userAchievement.count({ where: { userId, achievement: { code: { in: achievements.map(a => a.code) } } } });
+    if (earned < frames.find(f => f.code === frame)!.required) throw new HttpError(403, 'locked_frame', 'Esta moldura ainda está bloqueada.');
+    await db.profileAppearance.upsert({ where: { userId }, create: { userId, frame }, update: { frame } });
+    res.json({ frame });
+  }));
+  router.get('/users/me/photo', requireAuth, asyncRoute(async (_req, res) => {
+    const row = await db.profileAppearance.findUnique({ where: { userId: authenticated(res).user.id }, select: { photo: true } });
+    if (!row?.photo) throw new HttpError(404, 'no_photo', 'Nenhuma foto de perfil.');
+    res.type('jpeg').send(Buffer.from(row.photo));
+  }));
+  router.delete('/users/me/photo', requireCsrf, asyncRoute(async (_req, res) => {
+    await db.profileAppearance.updateMany({ where: { userId: authenticated(res).user.id }, data: { photo: null, photoUpdatedAt: null } });
+    res.status(204).end();
+  }));
   router.get('/achievements', (_req, res) => { res.json({ achievements, patents }); });
   router.get('/users/me/achievements', requireAuth, asyncRoute(async (_req, res) => {
     const userId = authenticated(res).user.id;
-    const [history, unlocked] = await db.$transaction([
+    const [history, unlocked, appearance, xp] = await db.$transaction([
       db.simuladoAttempt.findMany({ where: { status: 'FINISHED', simulado: { userId } },
         orderBy: [{ finishedAt: 'asc' }, { id: 'asc' }], select: historySelect }),
       db.userAchievement.findMany({ where: { userId, achievement: { code: { in: achievements.map(a => a.code) } } },
         select: { unlockedAt: true, achievement: { select: { code: true } } } }),
+      db.profileAppearance.findUnique({ where: { userId }, select: { frame: true, photoUpdatedAt: true } }),
+      db.xpEvent.aggregate({ where: { userId }, _sum: { amount: true } }),
     ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
-    res.json({ achievements: achievementProgress(history).map(({ earnedAt: _earnedAt, ...medal }) => {
+    res.json({ frame: appearance?.frame ?? 'base', photoUpdatedAt: appearance?.photoUpdatedAt ?? null, frames,
+      level: academicRank(xp._sum.amount ?? 0), achievements: achievementProgress(history).map(({ earnedAt: _earnedAt, ...medal }) => {
       const record = unlocked.find(a => a.achievement.code === medal.code);
       return { ...medal, unlocked: Boolean(record), unlockedAt: record?.unlockedAt ?? null };
     }) });

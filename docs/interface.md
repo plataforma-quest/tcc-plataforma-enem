@@ -15,7 +15,7 @@ A plataforma tem quatro destinos principais — Questões, Simulados, Meu progre
 - **Questões:** entrada direta após o login. Os filtros ficam recolhidos em uma linha e só são abertos quando o estudante quer mudar o treino. A questão aparece com a área do conhecimento como único metadado.
 - **Simulados:** criação em um único formulário e retomada de provas em andamento. O mapa da prova é opcional.
 - **Meu progresso:** respostas, acertos, desempenho por área e sequência de dias estudados.
-- **Ranking:** comparação por XP, com consentimento explícito e revogável nos períodos geral e semanal. A tabela é discreta, sem pódio.
+- **Ranking:** comparação por XP, com foto, patente e medalhas. A tabela é discreta, sem pódio.
 
 ## Identidade visual
 
@@ -29,11 +29,11 @@ O cabeçalho traz a marca, os quatro links e os controles de conta e tema. Até 
 
 ## Privacidade no ranking
 
-Participar do ranking torna públicos apenas o nome, o XP e o nível. E-mail e respostas nunca são exibidos. Sair do ranking preserva o XP e o progresso do estudante. A semana começa na segunda-feira, no horário de Brasília, e o nível considera o XP total.
+O ranking inclui todos os estudantes automaticamente. Ficam públicos o nome, a foto, o XP e o nível. E-mail e respostas nunca são exibidos. A semana começa na segunda-feira, no horário de Brasília, e o nível considera o XP total.
 
 ## Remoções e compatibilidade
 
-- Retirados do frontend: início, foco/timer, missões, medalhas, recompensas, comunidade, metas, personalização social e avaliação de dificuldade. O Ranking é a exceção aprovada, com consentimento opcional e revogável.
+- O perfil permite enviar ou remover uma foto privada, escolher moldura e consultar a patente e as medalhas. O ranking não exibe essas fotos.
 - Mantidos: catálogo, curadoria, correção, autosave, snapshots, mídia local, filtros necessários, provas históricas, riscos de alternativas, conta, temas e acessibilidade.
 - Dados e APIs anteriores permanecem por compatibilidade. As suítes de navegador dos módulos retirados foram substituídas pelo fluxo simplificado; os testes de integração continuam verificando as APIs legadas.
 - O progresso simples usa `/users/me/progress`, o XP já registrado e a sequência de dias com atividade de questão. Uma resposta conta; simulados entram após a correção.

@@ -33,6 +33,7 @@ model User {
   studyAnswers StudyAnswer[]
   difficultyRatings DifficultyRating[]
   socialProfile SocialProfile?
+  appearance ProfileAppearance?
   friendshipsA Friendship[] @relation("friendA")
   friendshipsB Friendship[] @relation("friendB")
   agoraMembership AgoraMember?
@@ -47,6 +48,16 @@ enum Role {
   STUDENT
   TEACHER
   ADMIN
+}
+
+model ProfileAppearance {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  frame String @default("base")
+  photo Bytes?
+  photoUpdatedAt DateTime?
+
+  @@map("profile_appearances")
 }
 
 // RF02 - Banco de questões

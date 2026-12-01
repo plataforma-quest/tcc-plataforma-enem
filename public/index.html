@@ -14,6 +14,7 @@
   <script src="/vendor/markdown-it.js" defer></script>
   <script src="/question-content.js" defer></script>
   <script src="/learning.js" defer></script>
+  <script src="/profile.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
       <a href="#/ranking" data-view="ranking">Ranking</a>
     </nav>
     <div class="header-actions">
-      <a id="account-link" href="#/perfil" aria-label="Minha conta" hidden><svg aria-hidden="true"><use href="/assets/interface.svg#user"></use></svg><span>Conta</span></a>
+      <a id="account-link" href="#/perfil" aria-label="Meu perfil" hidden><svg aria-hidden="true"><use href="/assets/interface.svg#user"></use></svg><span>Perfil</span></a>
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Usar tema escuro" aria-pressed="false"><svg id="theme-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3Z"/></svg></button>
     </div>
   </header>
@@ -86,11 +87,7 @@
       </section>
       <section id="ranking" class="view" hidden>
         <div class="page-heading"><div><h1>Seu estudo também inspira.</h1><p>Veja quem está praticando e acompanhe sua posição por XP.</p></div><a class="button secondary" href="#/questoes">Continuar estudando</a></div>
-        <div class="ranking-consent">
-          <div><h2>Você escolhe participar.</h2><p id="ranking-consent-text">Carregando sua preferência…</p></div>
-          <button id="ranking-participation" type="button" disabled>Carregando…</button>
-        </div>
-        <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>Participar torna seu perfil público e compartilha seu nome, XP e nível. Seu e-mail e suas respostas não aparecem no ranking. Preferências anteriores de compartilhamento do perfil continuam valendo. Ao sair, você deixa os dois rankings, sem perder XP.</p><p>Todos os participantes entram, mesmo com 0 XP. Em caso de empate, a conta mais antiga aparece primeiro; persistindo o empate, usamos o identificador da conta. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
+        <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>O ranking mostra o nome, a foto, o XP e o nível de cada estudante. O e-mail e as respostas não aparecem. Ao passar o mouse sobre um nome, aparecem a patente, as medalhas e a moldura. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
         <div class="ranking-toolbar"><div class="quick-options" role="group" aria-label="Período do ranking"><button id="ranking-all" class="text-button" type="button" aria-pressed="true">Geral</button><button id="ranking-week" class="text-button" type="button" aria-pressed="false">Esta semana</button></div><button id="ranking-refresh" class="text-button" type="button">Atualizar ranking</button></div>
         <p id="ranking-period" class="field-help"></p>
         <p id="ranking-own" class="ranking-own" hidden></p>
@@ -100,7 +97,22 @@
         <div id="ranking-pagination" class="question-navigation" hidden><button id="ranking-previous" class="secondary" type="button">← Anterior</button><span id="ranking-page"></span><button id="ranking-next" class="secondary" type="button">Próxima →</button></div>
       </section>
       <section id="profile" class="view narrow-view" hidden>
-        <div class="page-heading"><div><h1>Minha conta</h1><p id="profile-email" class="muted"></p></div></div>
+        <div class="page-heading"><div><h1>Meu perfil</h1><p id="profile-email" class="muted"></p></div></div>
+        <div class="profile-identity">
+          <div id="portrait" data-frame="base"><img id="profile-photo" src="/assets/logo.svg" alt="Foto de perfil"></div>
+          <div><h2 id="profile-display-name"></h2><p id="profile-level" class="muted"></p></div>
+          <img id="profile-insignia" width="64" height="64" alt="" hidden>
+        </div>
+        <p id="profile-status" role="status"></p><button id="profile-retry" class="secondary" type="button" hidden>Tentar novamente</button>
+        <fieldset id="appearance-controls" disabled>
+          <legend>Personalizar perfil</legend>
+          <label>Foto de perfil<input type="file" id="photo-file" accept="image/jpeg,image/png" aria-describedby="photo-help"></label>
+          <p id="photo-help" class="field-help">JPEG ou PNG de até 2 MB. A foto fica visível apenas para você.</p>
+          <button id="remove-photo" class="text-button" type="button" hidden>Remover foto</button>
+          <label>Moldura<select id="profile-frame"></select></label>
+          <p class="field-help">Ganhe medalhas em simulados para liberar novas molduras.</p>
+        </fieldset>
+        <section aria-labelledby="medal-heading"><h2 id="medal-heading">Minhas medalhas</h2><p id="medal-count"></p><ul id="profile-medals"></ul></section>
         <form id="profile-form"><label>Seu nome<input id="profile-name" name="name" minlength="2" maxlength="120" autocomplete="name" required></label><button>Salvar nome</button></form>
         <div class="account-actions"><a href="#/revisao" id="review-nav" class="text-link" hidden>Revisar conteúdos</a><button id="logout" class="text-button" type="button">Sair da conta</button></div>
       </section>

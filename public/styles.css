@@ -193,6 +193,21 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .progress-details { margin:1.5rem 0; }
 .account-actions { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border); }
 #profile-form { max-width:480px; }
+.profile-identity { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding:1rem 0; }
+.profile-identity h2 { overflow-wrap:anywhere; }
+.profile-identity p,#profile-medals p { margin:0; }
+#portrait { width:88px; height:88px; padding:5px; border:2px solid var(--border); border-radius:50%; }
+#portrait[data-frame="orbita"] { border:5px double var(--brand); padding:2px; }
+#portrait[data-frame="constelacao"] { border:4px dashed var(--brand); outline:2px solid var(--brand); outline-offset:2px; background:var(--brand-soft); }
+#profile-photo { display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+#appearance-controls { min-width:0; margin:1rem 0 2rem; padding:1rem; border:1px solid var(--border); border-radius:6px; }
+#appearance-controls legend { padding:0 .4rem; font-weight:600; }
+#profile-medals { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); padding:0; gap:.7rem; list-style:none; margin-bottom:2rem; }
+#profile-medals li { display:flex; align-items:center; gap:.8rem; padding:.9rem; border:1px solid var(--border); border-radius:6px; }
+#profile-medals img { flex:none; }
+#profile-medals .locked img { filter:grayscale(1); opacity:.55; }
+#profile-medals p { font-size:.875rem; color:var(--muted); }
+#profile-medals small { font-family:var(--mono-font); }
 .review-topics { display:grid; gap:1rem; margin:1.5rem 0; }
 
 /* Optional rankings share the study interface's quiet, flat hierarchy. */
@@ -214,6 +229,13 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .ranking-table th:last-child { width:115px; text-align:right; }
 .ranking-table tbody th { font-weight:500; }
 .ranking-name { overflow-wrap:anywhere; }
+.ranking-avatar { width:34px; height:34px; border-radius:50%; margin-right:.6rem; vertical-align:middle; border:2px solid var(--border); }
+.ranking-name span { vertical-align:middle; }
+.ranking-card { position:absolute; left:0; top:100%; z-index:6; display:none; width:230px; padding:.9rem; background:var(--surface); border:1px solid var(--border); border-radius:6px; box-shadow:0 10px 28px rgba(0,0,0,.18); }
+.ranking-name:hover .ranking-card, .ranking-name:focus-within .ranking-card { display:block; }
+.ranking-card strong { display:block; margin-bottom:.35rem; }
+.ranking-card p { margin:.2rem 0; font-size:13px; color:var(--muted); }
+.ranking-name { position:relative; }
 .ranking-level { display:block; font-size:13px; color:var(--muted); margin-top:.25rem; font-weight:400; }
 .ranking-position,.ranking-xp { font-variant-numeric:tabular-nums; }
 .ranking-table .ranking-xp { text-align:right; }
