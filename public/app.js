@@ -426,7 +426,7 @@ async function loadRanking() {
       const position = element('td', `${number(student.position)}º`, 'ranking-position');
       const identity = element('th'); identity.scope = 'row';
       const avatar = element('img', undefined, 'ranking-avatar');
-      avatar.src = student.photoUrl || '/assets/logo.svg'; avatar.alt = ''; avatar.width = 28; avatar.height = 28;
+      avatar.src = '/assets/logo.svg'; avatar.alt = ''; avatar.width = 28; avatar.height = 28;
       const name = element('span', student.name, 'ranking-name');
       const card = element('div', undefined, 'ranking-card');
       card.append(element('strong', student.name), element('p', `${student.level.title} · ${number(student.xp)} XP`),

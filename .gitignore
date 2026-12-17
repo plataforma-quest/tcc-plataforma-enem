@@ -8,8 +8,8 @@ storage/
 
 # Variáveis de ambiente (NUNCA subir!)
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 
 # Logs
 *.log

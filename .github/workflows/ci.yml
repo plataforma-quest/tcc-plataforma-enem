@@ -1,0 +1,37 @@
+name: Verificação do Noesis
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: noesis_test
+          POSTGRES_PASSWORD: ci_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d noesis_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci_local@127.0.0.1:5432/noesis_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm test
+      - run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+        env:
+          TEST_DATABASE_URL: ${{ env.DATABASE_URL }}

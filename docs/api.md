@@ -13,10 +13,10 @@ O perfil privado usa `GET /users/me/achievements` (medalhas, patente por XP, mol
 
 ## Ranking geral e semanal
 
-- `GET /ranking?period=all|week&page=1&pageSize=10` (público; padrão `all`, até 50 por página): retorna `{period,page,pageSize,total,ranking,me,weekStart,weekEnd,timeZone}`. Cada linha: `{name,xp,position,patent,isMe}`. `me` contém a própria posição, mesmo fora da página, apenas para sessão participante; sem sessão é null. IDs e e-mails não são publicados. `patent` usa XP total também no semanal.
+- `GET /ranking?period=all|week&page=1&pageSize=10` (público; padrão `all`, até 50 por página): retorna `{period,page,pageSize,total,ranking,me,weekStart,weekEnd,timeZone}`. Cada linha: `{name,xp,position,patent,isMe,frame,medalCount,level}`. `me` contém a própria posição, mesmo fora da página, apenas para sessão participante; sem sessão é null. IDs e e-mails não são publicados. `patent` usa XP total também no semanal.
 - `GET /users/me/ranking` (sessão): `{eligible,participating}` sem criar perfil. Somente estudantes participam.
 - O ranking é automático para todos os estudantes. A rota `GET /users/me/ranking` informa apenas elegibilidade. Não existe mais opção de sair.
-- O ranking inclui todos os estudantes automaticamente, com nome, foto, XP e nível. E-mail e respostas nunca são exibidos. XP vem exclusivamente de `XpEvent`; nunca de `User.xp`, `RankingEntry` ou valores enviados pelo navegador. A entrada reconcilia os créditos históricos do próprio usuário.
+- O ranking inclui todos os estudantes automaticamente, com nome, XP, nível, moldura e quantidade de medalhas. Foto, e-mail e respostas nunca são exibidos. XP vem exclusivamente de `XpEvent`; nunca de `User.xp`, `RankingEntry` ou valores enviados pelo navegador. A entrada reconcilia os créditos históricos do próprio usuário.
 - Geral soma todos os créditos preservados. Semanal soma créditos com `day` de segunda até hoje em `America/Sao_Paulo` e `earnedAt` não futuro; a semana termina domingo. Virada semanal não altera créditos. Empates: criação da conta crescente e ID crescente. Consulta de linhas, total e posição pessoal usa snapshot consistente do banco.
 - A tela em `/#/ranking` oferece alternância de período, atualização, paginação, estado vazio e recuperação de erro. Não carrega as APIs sociais antigas.
 

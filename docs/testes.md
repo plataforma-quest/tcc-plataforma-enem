@@ -1,6 +1,16 @@
 # Testes e verificação
 
-## Plataforma simplificada — verificação vigente
+## Como verificar a versão atual
+
+O fluxo em [.github/workflows/ci.yml](../.github/workflows/ci.yml) instala as dependências, gera o cliente Prisma, compila o projeto e executa os testes com PostgreSQL 17 e Chromium. Os arquivos de integração rodam em sequência porque compartilham o ranking global do banco de testes. Os cenários de concorrência dentro de cada teste continuam ativos.
+
+- `tests/request-path.test.cjs` verifica a expiração dos limites, os campos lidos na sessão e a paginação sem banco.
+- `tests/ranking.test.cjs` verifica se duas medalhas preservam os 303 XP gerais e 3 XP semanais do cenário, além do acesso privado à foto.
+- `tests/browser.cjs` confere o aviso de nome público no cadastro e a marca padrão no ranking depois do envio de uma foto.
+
+Os resultados abaixo registram versões anteriores. Para verificar uma nova revisão, siga os [comandos do README](../README.md).
+
+## Histórico da plataforma simplificada
 
 - `npm run typecheck` e sintaxe de `public/app.js`, `public/learning.js`, `public/theme.js` aprovados.
 - `npm test`: 32 testes aprovados. Sem `TEST_DATABASE_URL`, nove grupos que usam PostgreSQL são pulados. `npm run test:integration` executou 69 testes no banco separado `_test`, sem falhas nem testes pulados.

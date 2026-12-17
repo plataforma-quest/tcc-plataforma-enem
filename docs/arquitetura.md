@@ -16,7 +16,9 @@ Rotas → Zod/autenticação → serviço do módulo → Prisma/PostgreSQL. O im
 | `src/modules/auth.ts` | Sessões, CSRF, cadastro/login/logout e perfil |
 | `src/modules/questions/` | Contrato normalizado, adaptador ENEM, mídia, importação e consultas |
 | `src/modules/simulados.ts` | Seleção por edição/área/dia, cotas, ordem aleatória/oficial, snapshot, tentativa, prazo, respostas e correção |
-| `src/modules/performance.ts` | Histórico, estatísticas, XP e ranking com patente |
+| `src/modules/performance.ts` | Histórico e estatísticas |
+| `src/modules/ranking.ts` | Validação, paginação e resposta pública sem foto nem identificador de usuário |
+| `src/modules/ranking-query.ts` | Soma XP antes de consultar medalhas e calcula a página e a posição do aluno na mesma consulta |
 | `src/modules/gamification.ts` | Configuração única de patentes/distinções, progresso, desbloqueio transacional e backfill |
 | `src/modules/study-sessions.ts` | Sessões de foco, intervalos confirmados, retomada, histórico e resumo de tempo |
 | `src/modules/xp.ts` | Créditos únicos de XP, primeiro acerto, revisão de erro, limites de foco e conciliação histórica |

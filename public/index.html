@@ -40,7 +40,7 @@
       <div class="auth-panel">
         <div class="auth-tabs" role="group" aria-label="Acesso à conta"><button type="button" data-auth="login" aria-pressed="true">Entrar</button><button type="button" data-auth="register" aria-pressed="false">Criar conta</button></div>
         <form id="login-form"><h2>Bom ter você aqui.</h2><label>E-mail<input name="email" type="email" autocomplete="username" maxlength="254" required placeholder="voce@exemplo.com"></label><label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required></label><button class="wide">Entrar</button></form>
-        <form id="register-form" hidden><h2>Vamos começar?</h2><label>Seu nome<input name="name" autocomplete="name" minlength="2" maxlength="120" required></label><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><p class="field-help">Pelo menos 8 caracteres, até 72 bytes.</p><button class="wide">Criar conta</button></form>
+        <form id="register-form" hidden><h2>Vamos começar?</h2><label>Nome ou apelido público<input aria-describedby="name-help" name="name" autocomplete="name" minlength="2" maxlength="120" required></label><p id="name-help" class="field-help">Esse nome aparece no ranking público com seu XP, nível, medalhas e moldura.</p><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><p class="field-help">Pelo menos 8 caracteres, até 72 bytes.</p><button class="wide">Criar conta</button></form>
       </div>
     </section>
     <div id="workspace" hidden>
@@ -87,7 +87,7 @@
       </section>
       <section id="ranking" class="view" hidden>
         <div class="page-heading"><div><h1>Seu estudo também inspira.</h1><p>Veja quem está praticando e acompanhe sua posição por XP.</p></div><a class="button secondary" href="#/questoes">Continuar estudando</a></div>
-        <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>O ranking mostra o nome, a foto, o XP e o nível de cada estudante. O e-mail e as respostas não aparecem. Ao passar o mouse sobre um nome, aparecem a patente, as medalhas e a moldura. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
+        <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>O ranking mostra o nome, o XP e o nível de cada estudante. A foto, o e-mail e as respostas não aparecem. Ao passar o mouse sobre um nome, aparecem a patente, as medalhas e a moldura. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
         <div class="ranking-toolbar"><div class="quick-options" role="group" aria-label="Período do ranking"><button id="ranking-all" class="text-button" type="button" aria-pressed="true">Geral</button><button id="ranking-week" class="text-button" type="button" aria-pressed="false">Esta semana</button></div><button id="ranking-refresh" class="text-button" type="button">Atualizar ranking</button></div>
         <p id="ranking-period" class="field-help"></p>
         <p id="ranking-own" class="ranking-own" hidden></p>
@@ -113,7 +113,7 @@
           <p class="field-help">Ganhe medalhas em simulados para liberar novas molduras.</p>
         </fieldset>
         <section aria-labelledby="medal-heading"><h2 id="medal-heading">Minhas medalhas</h2><p id="medal-count"></p><ul id="profile-medals"></ul></section>
-        <form id="profile-form"><label>Seu nome<input id="profile-name" name="name" minlength="2" maxlength="120" autocomplete="name" required></label><button>Salvar nome</button></form>
+        <form id="profile-form"><label>Nome ou apelido público<input id="profile-name" name="name" minlength="2" maxlength="120" autocomplete="name" required></label><button>Salvar nome</button></form>
         <div class="account-actions"><a href="#/revisao" id="review-nav" class="text-link" hidden>Revisar conteúdos</a><button id="logout" class="text-button" type="button">Sair da conta</button></div>
       </section>
       <section id="attempt" class="view" hidden>

@@ -7,12 +7,12 @@ const { createApp } = require('../dist/app');
 
 test('rankings use ledger XP, local weeks, stable positions and automatic inclusion', { skip: !process.env.TEST_DATABASE_URL }, async t => {
   const url = process.env.TEST_DATABASE_URL; assert.ok(new URL(url).pathname.endsWith('_test'));
-  const db = new PrismaClient({ datasources: { db: { url } } }), ids = [];
+  const db = new PrismaClient({ datasources: { db: { url } } }), ids = [], medalIds = [randomUUID(), randomUUID()];
   let now = new Date('2026-10-26T02:59:00Z'); // Still Sunday in Brasília.
   const config = { databaseUrl: url, production: false, origin: 'http://localhost:3333', port: 3333, sessionDays: 7, mediaDir: 'storage/media' };
   const server = createApp(db, config, { now: () => now }).listen(0, '127.0.0.1'); await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}/api/v1`;
-  t.after(async () => { server.close(); await once(server, 'close'); await db.user.deleteMany({ where: { id: { in: ids } } }); await db.$disconnect(); });
+  t.after(async () => { server.close(); await once(server, 'close'); await db.user.deleteMany({ where: { id: { in: ids } } }); await db.achievement.deleteMany({ where: { id: { in: medalIds } } }); await db.$disconnect(); });
   async function account(name, role = 'STUDENT') {
     const user = await db.user.create({ data: { name, role, email: randomUUID() + '@example.com', passwordHash: 'unused', xp: 999999 } }); ids.push(user.id);
     const token = randomBytes(32).toString('hex'), csrf = randomBytes(32).toString('hex');
@@ -33,8 +33,19 @@ test('rankings use ledger XP, local weeks, stable positions and automatic inclus
   // Administrator records cannot enter even with ledger credits.
   await db.socialProfile.create({ data: { userId: admin.id, handle: 'admin_' + randomUUID().replace(/-/g, ''), visibility: 'PUBLIC', shareXp: true } });
   await credit(admin, 20000, '2026-10-25');
+  await db.achievement.createMany({ data: medalIds.map(id => ({ id, code: id, title: 'Teste', description: 'Ranking' })) });
+  await db.userAchievement.createMany({ data: medalIds.map(achievementId => ({ userId: a.id, achievementId })) });
+  await db.profileAppearance.create({ data: { userId: a.id, photo: Buffer.from('private'), photoUpdatedAt: now } });
+  await db.socialProfile.create({ data: { userId: a.id, handle: randomUUID(), visibility: 'PUBLIC', shareXp: true } });
   const all = (await call(a, '/ranking?pageSize=50')).data;
   assert.equal(all.ranking.find(r => r.name === a.name).xp, 303);
+  assert.equal(all.me.medalCount, 2);
+  assert.equal(all.me.xp, 303, 'Medals must not multiply ledger entries');
+  assert.equal(JSON.stringify(all).includes(a.id), false);
+  assert.equal('photoUpdatedAt' in all.me, false);
+  assert.equal((await fetch(base + '/users/me/ranking-photo/' + a.id)).status, 404);
+  assert.equal((await fetch(base + '/users/me/photo', { headers: { Cookie: b.cookie } })).status, 404);
+  assert.equal(await (await fetch(base + '/users/me/photo', { headers: { Cookie: a.cookie } })).text(), 'private');
   assert.equal(all.me.patent.title, 'Estudioso'); assert.equal(all.me.isMe, true);
   assert.ok(!JSON.stringify(all).includes('@example.com')); assert.ok(all.ranking.every(r => !r.id && !r.userId && !r.email));
   assert.ok(!all.ranking.some(r => r.name === 'Admin'));
@@ -46,6 +57,8 @@ test('rankings use ledger XP, local weeks, stable positions and automatic inclus
   const page = (await call(a, '/ranking?pageSize=1&page=' + all.me.position)).data;
   assert.equal(page.ranking[0].name, all.me.name);
   const outside = (await call(a, '/ranking?page=10000')).data; assert.equal(outside.ranking.length, 0); assert.equal(outside.me.position, all.me.position);
+  const empty = (await call(null, '/ranking?page=10000')).data;
+  assert.equal(empty.total, all.total);
   const publicList = (await call(null, '/ranking')).data; assert.equal(publicList.me, null); assert.ok(publicList.ranking.every(r => !r.isMe));
   assert.equal((await call(a, '/ranking?period=month')).status, 400);
   assert.equal((await call(a, '/ranking?pageSize=51')).status, 400);
@@ -57,8 +70,7 @@ test('rankings use ledger XP, local weeks, stable positions and automatic inclus
   week = (await call(a, '/ranking?period=week&pageSize=50')).data;
   assert.equal(week.weekStart, '2026-10-26'); assert.equal(week.me.xp, 0);
   const bRow = week.ranking.find(r => r.name === b.name); assert.equal(bRow.xp, 1);
-  const counts = await db.xpEvent.count({ where: { userId: a.id } });
-  assert.equal(counts, counts);
+  assert.equal(await db.xpEvent.count({ where: { userId: a.id } }), 3);
   // Equal XP uses account creation then ID, unchanged by period or page size.
   const tied = (await call(a, '/ranking?period=week&pageSize=50')).data;
   const aRow = tied.ranking.find(r => r.name === a.name), zeroRow = tied.ranking.find(r => r.name === zero.name);

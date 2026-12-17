@@ -23,7 +23,7 @@ Disciplina e conteúdo continuam disponíveis na API por compatibilidade, mas n�
 - Catálogo local importado da ENEM.dev, com imagens arquivadas e classificação por disciplina e conteúdo.
 - Simulados com snapshots históricos, salvamento automático e correção por acertos, sem TRI.
 - Gamificação com XP, nível e sequência. Uma questão respondida no dia mantém a sequência; simulados contam após a finalização. Visitas, tempo de foco e dias protegidos não contam. Não há tarefas de coleta.
-- Ranking geral e semanal por XP real, com foto, patente e medalhas. Semana começa segunda no horário de Brasília. Nome, foto, XP e nível ficam públicos para estudantes.
+- Ranking geral e semanal por XP real, com patente, moldura e medalhas. Semana começa segunda no horário de Brasília. Nome, XP, nível, moldura e quantidade de medalhas são públicos. A foto é privada.
 - O perfil reúne foto privada, patente por XP, medalhas por desempenho em simulados e molduras liberadas pela quantidade de medalhas. Não é necessário resgatar recompensas.
 - Conta com nome, e-mail e saída. A curadoria fica em acesso secundário, restrito a contas autorizadas. A correção não abre avaliação de dificuldade.
 - Histórico e XP já creditados, autenticação, navegação por hash, acessibilidade por teclado e temas claro/escuro são preservados. Rotas e tabelas legadas permanecem por compatibilidade, mas o frontend não carrega seus módulos.

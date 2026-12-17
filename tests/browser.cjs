@@ -67,6 +67,7 @@ async function main() {
       assert.ok((await page.locator('.auth-intro h1').innerText()).replace(/\s+/g, ' ').includes('passo de'), 'O título mantém espaço ao recolher a quebra no celular');
       await capture('auth');
       await page.locator('[data-auth=register]').click();
+      assert.match(await page.locator('#name-help').innerText(), /ranking público/);
       await page.locator('#register-form input[name=name]').fill('Estudante Noesis');
       await page.locator('#register-form input[name=email]').fill(email);
       await page.locator('#register-form input[name=password]').fill('senha-segura-browser');
@@ -209,6 +210,7 @@ async function main() {
       await page.getByText('Nome atualizado.', { exact: true }).waitFor();
       await go('ranking'); await page.waitForFunction(() => !document.getElementById('ranking-own').hidden);
       assert.equal(await page.locator('#ranking-rows .ranking-is-me .ranking-name').first().innerText(), '<img src=x onerror=alert(1)>');
+      assert.equal(await page.locator('.ranking-is-me .ranking-avatar').getAttribute('src'), '/assets/logo.svg');
       assert.equal(await page.locator('#ranking-rows .ranking-name img').count(), 0, 'Nomes do ranking são texto, não HTML');
       await page.locator('#account-link').click(); await page.locator('#profile').waitFor({ state: 'visible' });
       const noticeVisible = await page.locator('#notice').isVisible();

@@ -11,9 +11,11 @@ import { rateLimit } from '../middlewares/rate-limit';
 const COOKIE = 'enem_session';
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 const dummyHash = bcrypt.hashSync('not-a-real-account-password', 12);
-type Auth = { session: Session; user: User };
+const sessionUser = { id: true, name: true, email: true, role: true, createdAt: true } as const;
+type SessionUser = Pick<User, keyof typeof sessionUser>;
+type Auth = { session: Pick<Session, 'id' | 'csrfToken' | 'expiresAt'>; user: SessionUser };
 
-export function publicUser(user: User) {
+export function publicUser(user: SessionUser) {
   return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, canReviewQuestions: user.role === 'ADMIN' };
 }
 
@@ -27,7 +29,9 @@ export function authMiddleware(db: PrismaClient): RequestHandler {
   return asyncRoute(async (req, res, next) => {
     const token = cookieToken(req);
     if (token) {
-      const session = await db.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } });
+      const session = await db.session.findUnique({ where: { tokenHash: hashToken(token) }, select: {
+        id: true, csrfToken: true, expiresAt: true, user: { select: sessionUser },
+      } });
       if (session && session.expiresAt.getTime() > Date.now()) {
         res.locals.auth = { session, user: session.user } satisfies Auth;
       }

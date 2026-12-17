@@ -1,8 +1,23 @@
-# Noesis
+# Noesis · Preparação para o ENEM
 
-Plataforma de estudo para o ENEM, desenvolvida como trabalho de conclusão de curso na ETEC Abdias do Nascimento em 2026.
+O estudante pode resolver questões de provas anteriores, montar um simulado e continuar de onde parou. O painel mostra o desempenho por área e ajuda a decidir o que revisar.
 
-O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interface web servida pelo próprio servidor. A interface é feita para o estudante e tem cinco telas: Questões, Simulados, Meu progresso, Ranking e Perfil.
+Projeto em equipe desenvolvido como TCC de Desenvolvimento de Sistemas na ETEC Abdias do Nascimento em 2026.
+
+**TypeScript · Node.js · Express · PostgreSQL · Prisma · JavaScript · Playwright**
+
+[Executar localmente](#como-rodar) · [Arquitetura](docs/arquitetura.md) · [API](docs/api.md) · [Testes](docs/testes.md) · [Progresso no celular](docs/imagens/progresso.png)
+
+![Tela de entrada do Noesis](docs/imagens/acesso.png)
+
+## Decisões de engenharia
+
+| Problema | Solução no código |
+| --- | --- |
+| Uma questão pode mudar depois que o aluno começa a prova. | O [módulo de simulados](src/modules/simulados.ts) salva uma cópia dos itens para preservar a prova e a correção. |
+| Uma resposta precisa pertencer à tentativa certa. | O [modelo relacional](prisma/schema.prisma) usa duas chaves estrangeiras compostas para garantir que tentativa e item pertençam ao mesmo simulado. |
+| Uma medalha adicional poderia duplicar pontos na soma. | A [consulta do ranking](src/modules/ranking-query.ts) agrega os eventos de XP antes de contar as medalhas. A classificação semanal preserva o nível acumulado. |
+| A foto de perfil é privada. | A [rota da foto](src/modules/gamification.ts) usa a identidade da sessão. O ranking exibe a marca do Noesis. |
 
 ## O que dá para fazer
 
@@ -12,7 +27,7 @@ O sistema tem um servidor em Node.js com TypeScript e PostgreSQL, e uma interfac
 
 **Meu progresso.** Mostra respostas, acertos, desempenho por área e a sequência de dias em que o estudante respondeu pelo menos uma questão. Um simulado também conta para a sequência quando é finalizado, e o cálculo segue o horário de Brasília. XP e nível aparecem como incentivo.
 
-**Ranking.** Mostra a comparação por XP entre os estudantes, no período geral ou semanal. A foto, a moldura e as medalhas aparecem ao passar o mouse sobre o nome. Só o nome, a foto, o XP e o nível ficam públicos.
+**Ranking.** Mostra a comparação por XP entre os estudantes, no período geral ou semanal. A participação é automática. Nome ou apelido, XP, nível, moldura e quantidade de medalhas são públicos. A foto é privada.
 
 **Perfil.** O estudante vê sua patente por XP e o progresso das nove medalhas de simulados. Pode enviar ou remover uma foto privada e escolher uma moldura: Essencial desde o início, Órbita com uma medalha e Constelação com três.
 
@@ -21,6 +36,8 @@ Funções como foco, comunidade e missões saíram da interface nesta versão. O
 ## Como rodar
 
 Você precisa de Node.js 22 ou mais recente, npm e internet para instalar as dependências e importar as questões. Não precisa de Docker nem de um PostgreSQL instalado, porque o projeto sobe um PostgreSQL embutido para desenvolvimento.
+
+No Windows, prefira uma pasta sem acentos, como `C:\dev\noesis`. Caminhos acentuados podem impedir a inicialização de um banco novo em UTF-8.
 
 No primeiro terminal, na raiz do projeto:
 

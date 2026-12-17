@@ -6,8 +6,12 @@ import { HttpError } from '../lib/http';
 export function rateLimit(max: number, windowMs: number, byEmail = false): RequestHandler {
   const buckets = new Map<string, { count: number; reset: number }>();
   return (req, res, next) => {
-    const now = Date.now();
-    for (const [key, bucket] of buckets) if (bucket.reset <= now) buckets.delete(key);
+    const now = performance.now();
+    // Fixed windows expire in insertion order. Stop at the first live bucket.
+    for (const [key, bucket] of buckets) {
+      if (bucket.reset > now) break;
+      buckets.delete(key);
+    }
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const keys = [req.ip || 'unknown'];
     if (byEmail && email) keys.push(`email:${createHash('sha256').update(email).digest('hex')}`);
