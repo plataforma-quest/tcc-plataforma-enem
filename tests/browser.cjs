@@ -113,20 +113,19 @@ async function main() {
       await capture('progress');
       await page.locator('#theme-toggle').click(); await capture('progress-dark'); await page.locator('#theme-toggle').click();
       await go('ranking');
-      await page.waitForFunction(() => document.getElementById('ranking-status').textContent !== 'Carregando ranking.');
+      await page.locator('#ranking-results').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#ranking-own').isVisible(), true);
       assert.equal(await page.locator('#ranking-rows .ranking-is-me').count(), 1);
       await capture('ranking');
       await page.locator('#ranking-week').click();
-      try { await page.waitForFunction(() => document.getElementById('ranking-own').textContent.includes('3 XP nesta semana'), { timeout: 5000 }); }
-      catch (e) { console.log('WEEK TEXT:', await page.locator('#ranking-own').innerText()); throw e; }
+      await page.locator('#ranking-own').filter({ hasText: '3 XP nesta semana' }).waitFor({ state: 'visible', timeout: 5000 });
       assert.equal(await page.locator('#ranking-week').getAttribute('aria-pressed'), 'true');
       await page.locator('#theme-toggle').click(); await capture('ranking-week-dark'); await page.locator('#theme-toggle').click();
       await page.reload(); await page.waitForFunction(() => !document.getElementById('ranking-own').hidden);
       await page.locator('#ranking-all').click();
       await page.waitForFunction(() => document.getElementById('ranking-own').textContent.includes('3 XP no total'));
       await page.locator('#ranking-refresh').click();
-      await page.waitForFunction(() => document.getElementById('ranking-status').textContent !== 'Carregando ranking.');
+      await page.locator('#ranking-results').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#ranking-retry').isVisible(), false);
       const rankingPeers = [];
       for (let i = 0; i < 11; i++) {
@@ -143,8 +142,8 @@ async function main() {
       assert.ok(await page.locator('#ranking-rows tr').count() >= 1);
       await db.user.deleteMany({ where: { id: { in: rankingPeers } } });
       await page.locator('#ranking-refresh').click();
-      await page.waitForFunction(() => !document.getElementById('ranking-status').textContent.includes('Carregando'));
-      assert.ok(await page.locator('#ranking-results').isVisible());
+      await page.locator('#ranking-results').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#ranking-pagination').isVisible(), false);
       await capture('ranking');
       await go('questions'); await page.locator('#review-errors').click();
       await page.getByText('Nenhum erro pendente para revisar. Continue praticando!', { exact: true }).waitFor();
@@ -175,6 +174,9 @@ async function main() {
       await page.waitForFunction(() => document.getElementById('availability').classList.contains('unavailable'));
       assert.equal(await page.locator('#create-simulado').isDisabled(), true, 'Cobertura insuficiente bloqueia prova completa');
       await page.locator('#study-mode').selectOption('area');
+      await page.locator('#question-count').fill('0');
+      await page.getByText('Escolha de 1 a 90 questões.', { exact: true }).waitFor();
+      assert.ok(await page.locator('#create-simulado').isDisabled());
       await page.locator('#question-count').fill('2'); await page.locator('#duration').fill('20');
       await page.waitForFunction(() => document.getElementById('create-simulado').dataset.ready === 'true');
       await page.locator('#simulado-form .more-filters>summary').click();

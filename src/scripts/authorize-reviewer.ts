@@ -9,7 +9,7 @@ async function main() {
   const db = new PrismaClient({ datasources: { db: { url: loadConfig().databaseUrl } } });
   try {
     const user = await db.user.findUnique({ where: { email }, select: { id: true } });
-    if (!user) throw new Error('Cadastre primeiro essa conta na Noesis.');
+    if (!user) throw new Error('Cadastre primeiro essa conta no Noesis.');
     await db.user.update({ where: { id: user.id }, data: { role: 'ADMIN' } });
     console.log('Conta autorizada a revisar conteúdos. Atualize a página para acessar a fila.');
   } finally { await db.$disconnect(); }

@@ -77,7 +77,7 @@
         </form><p id="catalog-notice" class="field-help"></p>
       </section>
       <section id="history" class="view" hidden>
-        <div class="page-heading"><div><h1>Olha o que você já fez.</h1><p>Seu estudo, sem comparação com ninguém.</p></div></div>
+        <div class="page-heading"><div><h1>Olha o que você já fez.</h1><p>Consulte seus acertos, as áreas que mais praticou e os dias seguidos de estudo.</p></div></div>
         <div class="simple-progression"><div><span class="field-help">Seu nível</span><h2 id="progress-level">Aprendiz</h2><p id="progress-xp"></p></div><div class="level-track"><progress id="level-progress" max="100" value="0" aria-label="Progresso para o próximo nível"></progress><p id="progress-next" class="field-help"></p></div><div class="streak-summary"><strong id="progress-streak">0</strong><span id="progress-streak-label">dias seguidos</span><p id="progress-today" class="field-help"></p></div></div>
         <div id="stats" class="metrics" aria-label="Resumo do estudo"></div>
         <div class="section-heading"><h2>Onde você está avançando</h2></div><div id="area-stats"></div>
@@ -86,7 +86,7 @@
         <a href="#/questoes" class="button secondary">Continuar praticando</a>
       </section>
       <section id="ranking" class="view" hidden>
-        <div class="page-heading"><div><h1>Seu estudo também inspira.</h1><p>Veja quem está praticando e acompanhe sua posição por XP.</p></div><a class="button secondary" href="#/questoes">Continuar estudando</a></div>
+        <div class="page-heading"><div><h1>Seu estudo também inspira.</h1><p>Acompanhe sua posição na semana ou consulte a classificação geral.</p></div><a class="button secondary" href="#/questoes">Continuar estudando</a></div>
         <details class="ranking-rules"><summary>Como funciona e o que fica público?</summary><p>O ranking geral soma seu XP acumulado. O semanal conta apenas o XP ganho de segunda a domingo, no horário de Brasília. Seu nível sempre considera o XP total. Os pontos não são apagados na virada da semana.</p><p>O ranking mostra o nome, o XP e o nível de cada estudante. A foto, o e-mail e as respostas não aparecem. Ao passar o mouse sobre um nome, aparecem a patente, as medalhas e a moldura. XP é um incentivo ao estudo, não uma nota do ENEM.</p></details>
         <div class="ranking-toolbar"><div class="quick-options" role="group" aria-label="Período do ranking"><button id="ranking-all" class="text-button" type="button" aria-pressed="true">Geral</button><button id="ranking-week" class="text-button" type="button" aria-pressed="false">Esta semana</button></div><button id="ranking-refresh" class="text-button" type="button">Atualizar ranking</button></div>
         <p id="ranking-period" class="field-help"></p>
@@ -120,7 +120,7 @@
         <div class="attempt-heading"><h1 id="attempt-title"></h1><p id="timer" class="timer" role="timer"></p></div><p id="attempt-progress" role="status" class="muted"></p>
         <details class="exam-map-panel"><summary>Mapa das questões</summary><div id="attempt-map" class="question-map" role="group" aria-label="Ir para uma questão"></div></details>
         <div id="attempt-items"></div><div class="question-navigation"><button id="previous-attempt" type="button" class="secondary">← Anterior</button><span id="attempt-position" role="status"></span><button id="next-attempt" type="button">Próxima →</button></div>
-        <div class="exam-finish"><span id="save-status" class="field-help" role="status">As respostas são salvas ao selecionar.</span><button id="finish" class="secondary">Finalizar simulado</button></div>
+        <div class="exam-finish"><span id="save-status" class="field-help" role="status">Cada resposta é salva quando você seleciona uma alternativa.</span><button id="finish" class="secondary">Finalizar simulado</button></div>
       </section>
       <section id="result" class="view" hidden>
         <div class="page-heading"><div><h1>Mais um treino concluído.</h1><p>Veja o que acertou e o que pode praticar de novo.</p></div><a href="#/estudar" class="button">Novo simulado</a></div>

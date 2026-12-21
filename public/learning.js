@@ -13,7 +13,7 @@
         if (!card.isConnected) return;
         onAnswered?.(result);
         submit.hidden = true; feedback.className = 'study-feedback';
-        feedback.append(node('strong', result.isCorrect ? 'Você acertou!' : `Resposta correta: ${result.correctKey}`), node('p', result.xpEarned ? `+${result.xpEarned} XP por este aprendizado.` : 'Resposta salva. Você pode seguir para a próxima questão.'));
+        feedback.append(node('strong', result.isCorrect ? 'Você acertou!' : `Resposta correta: ${result.correctKey}`), node('p', result.xpEarned ? `+${result.xpEarned} XP.` : 'Resposta salva.'));
         if (result.explanation) feedback.append(node('p', result.explanation));
         for (const option of card.querySelectorAll('.alternative')) { const letter = option.querySelector('input').value; option.classList.toggle('correct', letter === result.correctKey); option.classList.toggle('wrong', letter === result.selectedKey && !result.isCorrect); }
       } catch (error) { controls.forEach(c => { c.disabled = false; }); notice(error.message, true); }

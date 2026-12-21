@@ -1,5 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const frameNames = { base: 'Essencial', orbita: 'Órbita', constelacao: 'Constelação' };
 const labels = { LINGUAGENS: 'Linguagens', HUMANAS: 'Ciências Humanas', NATUREZA: 'Ciências da Natureza', MATEMATICA: 'Matemática' };
 let session = null, exams = [], currentAttempt = null, countdown = null;
 let questionPage = 1, simuladoPage = 1;
@@ -11,8 +12,7 @@ let browseReview = false, reviewSolved = false;
 let availabilityVersion = 0, availabilityTimer;
 let navigationVersion = 0;
 let progressVersion = 0;
-let rankingPage = 1, rankingPeriod = 'all', rankingVersion = 0, rankingSettings = null;
-let rankingChanging = false;
+let rankingPage = 1, rankingPeriod = 'all', rankingVersion = 0;
 let taxonomy = [], reviewPage = 1, reviewTotal = 0, reviewQuestion = null, reviewVersion = 0;
 const paths = { study: 'estudar', questions: 'questoes', simulados: 'simulados', history: 'historico', ranking: 'ranking', profile: 'perfil', attempt: 'prova', result: 'resultado', review: 'revisao' };
 const pageNames = { study: 'Novo simulado', questions: 'Questões', simulados: 'Simulados', history: 'Meu progresso', ranking: 'Ranking', profile: 'Minha conta', attempt: 'Simulado em andamento', result: 'Resultado', review: 'Revisar conteúdos' };
@@ -177,7 +177,7 @@ async function loadProgress() {
   }
   if (!stats.areas.length) $('area-stats').append(element('p', 'Responda questões para acompanhar seu desempenho por área.', 'empty-state'));
   $('subject-stats').replaceChildren();
-  for (const subject of learning.subjects) { const row = element('div', undefined, 'area-performance'); row.append(element('strong', subject.name), element('p', `${subject.correct} acertos em ${subject.answered} questões diferentes · ${percentage(subject.accuracy)}`, 'muted')); $('subject-stats').append(row); }
+  for (const subject of learning.subjects) { const row = element('div', undefined, 'area-performance'); row.append(element('strong', subject.name), element('p', `${subject.correct} ${subject.correct === 1 ? 'acerto' : 'acertos'} em ${subject.answered} ${subject.answered === 1 ? 'questão' : 'questões diferentes'} · ${percentage(subject.accuracy)}`, 'muted')); $('subject-stats').append(row); }
   if (!learning.subjects.length) $('subject-stats').append(element('p', 'Seu desempenho por disciplina aparecerá após responder questões.', 'muted'));
 }
 function filterMode(prefix = '') { return prefix ? 'areas' : $('study-mode').value.startsWith('day') ? 'day' : $('study-mode').value; }
@@ -255,13 +255,23 @@ function updateAvailability() {
   const params = queryFilters(); params.set('questionCount', String(Number.isInteger(count) && count >= 1 && count <= 90 ? count : 1));
   return api('/questions/availability?' + params).then(data => {
     if (version !== availabilityVersion) return;
-    const insufficient = data.total < count || (selectedDay() && data.quotas.some(q => !data.areas.some(a => a.area === q.area && a.count >= q.required)));
     const complete = selectedDay() && count === 90 && selectedYears().length === 1;
     const missingLanguage = complete && selectedAreas().includes('LINGUAGENS') && selectedYears().some(year => year >= 2010) && $('language').value === 'none';
-    const valid = Number.isInteger(count) && Number.isInteger(duration) && count >= 1 && count <= 90 && duration >= 1 && duration <= 330 && !insufficient && !missingLanguage;
-    $('availability').textContent = insufficient ? 'Ainda não há questões suficientes para esse treino. Reduza a quantidade ou combine outras edições. Disponíveis: ' + data.areas.map(a => labels[a.area] + ' (' + a.count + ')').join(', ') + '.'
-      : missingLanguage ? 'Escolha inglês ou espanhol para fazer a prova completa com Linguagens.'
-      : data.total + ' questões disponíveis para esta seleção. Seu treino terá ' + count + ' questões' + (selectedDay() ? ', distribuídas entre as áreas do dia.' : '.');
+    const counts = new Map(data.areas.map(a => [a.area, a.count]));
+    const insufficient = data.total < count || data.quotas.some(q => (counts.get(q.area) ?? 0) < q.required);
+    let error = '';
+    if (!Number.isInteger(count) || count < 1 || count > 90) {
+      error = 'Escolha de 1 a 90 questões.';
+    } else if (!Number.isInteger(duration) || duration < 1 || duration > 330) {
+      error = 'Informe a duração em minutos, de 1 a 330.';
+    } else if (missingLanguage) {
+      error = 'Escolha inglês ou espanhol para fazer a prova completa com Linguagens.';
+    } else if (insufficient) {
+      const available = selectedAreas().map(area => labels[area] + ' (' + (counts.get(area) ?? 0) + ')');
+      error = 'Reduza a quantidade de questões ou combine outras edições. Disponíveis: ' + available.join(', ') + '.';
+    }
+    const valid = !error;
+    $('availability').textContent = error || 'Questões disponíveis: ' + data.total + '. Questões no simulado: ' + count + '.';
     $('availability').classList.toggle('unavailable', !valid);
     $('create-simulado').disabled = !valid; $('create-simulado').dataset.ready = String(valid);
   }).catch(error => { if (version === availabilityVersion) { $('availability').textContent = 'Não foi possível conferir as questões. Tente novamente ajustando o treino.'; $('availability').classList.add('unavailable'); notice(error.message, true); } });
@@ -375,7 +385,7 @@ async function browse(page = 1) {
   $('question-list').replaceChildren(...data.questions.map(q => questionCard(q, 'study')));
   if (!data.total) $('question-list').append(element('p', browseReview ? 'Nenhum erro pendente para revisar. Continue praticando!' : 'Nenhuma questão disponível para esses filtros. Experimente combinar edições ou ajustar a área.', 'empty-state'));
   $('question-position').textContent = data.total ? `Questão ${page} de ${data.total}` : 'Nenhuma questão';
-  $('catalog-filter-help').textContent = `${data.total} questões encontradas.`;
+  $('catalog-filter-help').textContent = data.total === 1 ? '1 questão encontrada.' : `${data.total} questões encontradas.`;
   const areas = selectedAreas('catalog-');
   $('catalog-selection').textContent = [areas.length === 4 ? 'Todas as áreas' : areas.map(area => labels[area]).join(', '), 'ENEM ' + selectedYears('catalog-').join(', ')].filter(Boolean).join(' · ');
   $('review-errors').setAttribute('aria-pressed', String(browseReview)); $('practice-questions').setAttribute('aria-pressed', String(!browseReview));
@@ -411,7 +421,7 @@ async function loadRanking() {
   const version = ++rankingVersion, navigation = navigationVersion;
   $('ranking-results').hidden = true; $('ranking-pagination').hidden = true; $('ranking-own').hidden = true; $('ranking-retry').hidden = true;
   $('ranking-status').textContent = 'Carregando ranking…'; $('ranking-results').setAttribute('aria-busy', 'true');
-  $('ranking-status').textContent = 'Carregando ranking…'; $('ranking-results').setAttribute('aria-busy', 'true');
+  $('ranking-refresh').disabled = true;
   for (const period of ['all', 'week']) $('ranking-' + period).setAttribute('aria-pressed', String(period === rankingPeriod));
   try {
     const data = await api(`/ranking?period=${rankingPeriod}&page=${rankingPage}&pageSize=10`);
@@ -430,7 +440,7 @@ async function loadRanking() {
       const name = element('span', student.name, 'ranking-name');
       const card = element('div', undefined, 'ranking-card');
       card.append(element('strong', student.name), element('p', `${student.level.title} · ${number(student.xp)} XP`),
-        element('p', `${student.medalCount} medalha(s) · moldura ${student.frame}`));
+        element('p', `${student.medalCount} ${student.medalCount === 1 ? 'medalha' : 'medalhas'} · Moldura ${frameNames[student.frame] ?? student.frame}`));
       identity.append(avatar, name, card);
       if (student.isMe) identity.append(element('span', 'Você', 'ranking-you'));
       identity.append(element('span', student.patent.title, 'ranking-level'));
@@ -439,7 +449,7 @@ async function loadRanking() {
     $('ranking-results').hidden = !data.total;
     $('ranking-status').textContent = data.total ? `${number(data.total)} ${data.total === 1 ? 'estudante participando' : 'estudantes participando'}.` : 'Ainda não há participantes. Você pode ser a primeira pessoa a entrar; não é preciso ter XP para começar.';
     if (data.me) {
-      $('ranking-own').textContent = `Sua posição: ${number(data.me.position)}º de ${number(data.total)} · ${number(data.me.xp)} XP ${rankingPeriod === 'week' ? 'nesta semana' : 'no total'}`;
+      $('ranking-own').textContent = `Sua posição: ${number(data.me.position)}ª de ${number(data.total)} · ${number(data.me.xp)} XP ${rankingPeriod === 'week' ? 'nesta semana' : 'no total'}`;
       $('ranking-own').hidden = false;
     }
     $('ranking-pagination').hidden = data.total <= data.pageSize;

@@ -1,4 +1,3 @@
-/* Noesis: one presentation layer for study and optional rankings. */
 @font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:300 700; font-display:swap; src:url('/assets/fonts/space-grotesk-latin.woff2') format('woff2'); }
 @font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap; src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2'); }
 :root {
@@ -65,7 +64,7 @@ progress::-webkit-progress-bar { background:var(--border); }
 progress::-webkit-progress-value { background:var(--brand); }
 progress::-moz-progress-bar { background:var(--brand); }
 
-/* Always-visible, small navigation; no drawer or sidebar. */
+/* Navegação */
 .topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:2.5rem; min-height:calc(80px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) max(2rem,calc((100vw - 1180px)/2)) 0; border-bottom:1px solid var(--border); background:var(--bg); }
 .brand { display:inline-flex; align-items:center; gap:.5rem; text-decoration:none; color:var(--ink); flex:none; }
 .brand strong { font-size:27px; font-weight:600; letter-spacing:-.04em; }
@@ -93,7 +92,7 @@ main { max-width:1060px; min-height:calc(100svh - 158px); padding:2.75rem 2rem 4
 footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; max-width:1180px; margin:0 auto; border-top:1px solid var(--border); padding:1.2rem 2rem calc(1.2rem + env(safe-area-inset-bottom)); color:var(--muted); font-size:12px; }
 footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:var(--ink); }
 
-/* Access has one message and one form. */
+/* Acesso */
 .auth-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:5rem; max-width:940px; margin:2.5rem auto; align-items:center; }
 .auth-intro h1 { font-size:clamp(40px,5vw,66px); line-height:1.05; letter-spacing:-.04em; margin-bottom:1.5rem; }
 .auth-intro p { color:var(--muted); max-width:34ch; font-size:16px; }
@@ -104,7 +103,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .auth-panel h2 { font-size:24px; }
 .auth-panel form>.wide { margin-top:1rem; }
 
-/* A quiet filter area; the question gets most of the screen. */
+/* Questões e filtros */
 .filter-panel { background:var(--surface-soft); border-radius:6px; margin-bottom:1.25rem; padding:.5rem 1.25rem; }
 .filter-panel>summary { padding:.7rem 0; }
 .filter-panel>summary>span:first-child { font-weight:500; }
@@ -146,7 +145,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .question-navigation { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:1.25rem 0; }
 .question-navigation>span { color:var(--muted); font:12px/1.5 var(--mono-font); text-align:center; }
 
-/* One form, no wizard. */
+/* Configuração do simulado */
 .study-form { padding:1.75rem; border:1px solid var(--border); border-radius:6px; background:var(--surface); }
 .study-form>label:first-child { margin-top:0; }
 .area-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
@@ -173,7 +172,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .question-map button[aria-current=step] { outline:2px solid var(--brand); outline-offset:1px; }
 .exam-finish { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.75rem; border-top:1px solid var(--border); padding-top:1.25rem; }
 
-/* Progress is reassurance, not another task list. */
+/* Desempenho */
 .simple-progression { display:grid; grid-template-columns:1fr 1.3fr .85fr; align-items:center; gap:2rem; padding:1.5rem 0 2rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
 .simple-progression h2 { font-size:28px; margin:0 0 .4rem; }
 .simple-progression p { margin:0; font-size:14px; }
@@ -210,12 +209,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 #profile-medals small { font-family:var(--mono-font); }
 .review-topics { display:grid; gap:1rem; margin:1.5rem 0; }
 
-/* Optional rankings share the study interface's quiet, flat hierarchy. */
-.ranking-consent { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.25rem 1.5rem; background:var(--surface-soft); border-radius:6px; }
-.ranking-consent>div { min-width:0; }
-.ranking-consent h2 { font-size:20px; margin-bottom:.4rem; }
-.ranking-consent p { font-size:14px; margin:0; color:var(--muted); }
-.ranking-consent button { flex:none; }
+/* Ranking */
 .ranking-rules { margin:.75rem 0 1.5rem; }
 .ranking-rules p { max-width:75ch; font-size:14px; color:var(--muted); }
 .ranking-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; border-bottom:1px solid var(--border); padding-bottom:.75rem; }
@@ -243,7 +237,7 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
 .ranking-is-me { background:var(--brand-soft); }
 .ranking-is-me .ranking-level { color:var(--brand); }
 
-/* Feedback and browser-owned states. */
+/* Mensagens e estados dos controles */
 #notice { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; margin:0 0 1.5rem; border:1px solid var(--border); border-radius:5px; background:var(--surface-soft); font-size:14px; }
 #notice.error { border-color:var(--bad); background:var(--bad-soft); }
 #notice .notice-dismiss { min-width:44px; min-height:44px; padding:.5rem; color:var(--ink); background:transparent; border:0; flex:none; }
@@ -263,7 +257,6 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   #main-nav { order:3; width:100%; gap:1.5rem; }
   .auth-layout { gap:2.5rem; }
   .simple-progression { gap:1.25rem; }
-  .ranking-consent { align-items:flex-start; flex-direction:column; gap:1rem; }
 }
 @media (max-width:600px) {
   .topbar { flex-wrap:wrap; gap:0 1rem; padding:calc(.6rem + env(safe-area-inset-top)) 1.25rem 0; min-height:64px; }
@@ -292,8 +285,6 @@ footer strong { font-size:20px; font-weight:500; letter-spacing:-.04em; color:va
   .question-tools { gap:.5rem; }
   #question-mode-label { display:none; }
   .quick-options button { font-size:13px; }
-  .ranking-consent { padding:1.25rem; }
-  .ranking-consent button { width:100%; }
   .ranking-table th,.ranking-table td { padding:.85rem .4rem; }
   .ranking-table th:first-child { width:62px; }
   .ranking-table th:last-child { width:82px; }

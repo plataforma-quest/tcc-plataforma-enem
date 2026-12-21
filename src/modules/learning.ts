@@ -32,7 +32,7 @@ export function learningRoutes(db: PrismaClient, clock: () => Date = () => new D
         ORDER BY md5(q.id || ${day}) LIMIT 1 ON CONFLICT (day) DO NOTHING`;
       daily = await db.dailyQuestion.findUnique({ where: { day }, include: { question: { include: { classification: true } } } });
     }
-    if (!daily) throw new HttpError(503, 'catalog_empty', 'A questÃ£o do dia ficarÃ¡ disponÃ­vel assim que o catÃ¡logo for preparado.');
+    if (!daily) throw new HttpError(503, 'catalog_empty', 'A questão do dia estará disponível quando houver questões no catálogo.');
     const answer = await db.studyAnswer.findFirst({ where: { userId, questionId: daily.questionId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
     res.json({ day, timeZone: STUDY_TIME_ZONE, selectedAt: daily.selectedAt, question: publicQuestion(daily.question), answer: answer ? {
       selectedKey: answer.selectedKey, isCorrect: answer.isCorrect, correctKey: daily.question.correctKey,
@@ -73,7 +73,7 @@ export function learningRoutes(db: PrismaClient, clock: () => Date = () => new D
   router.put('/questions/:id/difficulty', requireCsrf, asyncRoute(async (req, res) => {
     const questionId = idSchema.parse(req.params.id), userId = authenticated(res).user.id;
     const { value } = z.object({ value: z.number().int().min(0).max(10) }).strict().parse(req.body);
-    if (!await db.studyAnswer.findFirst({ where: { userId, questionId } })) throw new HttpError(403, 'answer_required', 'Responda a questão no modo de estudo antes de avaliar.');
+    if (!await db.studyAnswer.findFirst({ where: { userId, questionId } })) throw new HttpError(403, 'answer_required', 'Responda à questão no modo de estudo antes de avaliá-la.');
     await db.difficultyRating.upsert({ where: { userId_questionId: { userId, questionId } }, create: { userId, questionId, value }, update: { value } });
     const totals = await db.difficultyRating.aggregate({ where: { questionId }, _avg: { value: true }, _count: true });
     res.json({ average: totals._avg.value, count: totals._count, mine: value });
