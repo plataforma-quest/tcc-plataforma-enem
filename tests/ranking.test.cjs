@@ -43,7 +43,9 @@ test('rankings use ledger XP, local weeks, stable positions and automatic inclus
   assert.equal(all.me.xp, 303, 'Medals must not multiply ledger entries');
   assert.equal(JSON.stringify(all).includes(a.id), false);
   assert.equal('photoUpdatedAt' in all.me, false);
-  assert.equal((await fetch(base + '/users/me/ranking-photo/' + a.id)).status, 404);
+  const removedPhotoUrl = base + '/users/me/ranking-photo/' + a.id;
+  assert.equal((await fetch(removedPhotoUrl)).status, 401);
+  assert.equal((await fetch(removedPhotoUrl, { headers: { Cookie: b.cookie } })).status, 404);
   assert.equal((await fetch(base + '/users/me/photo', { headers: { Cookie: b.cookie } })).status, 404);
   assert.equal(await (await fetch(base + '/users/me/photo', { headers: { Cookie: a.cookie } })).text(), 'private');
   assert.equal(all.me.patent.title, 'Estudioso'); assert.equal(all.me.isMe, true);
