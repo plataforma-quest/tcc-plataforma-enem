@@ -1,61 +1,53 @@
-# Classificação por disciplina e conteúdo
+# Classificação de questões
 
-A Noesis organiza o catálogo por área → disciplina → conteúdo. O catálogo inicial inclui 14 disciplinas: Matemática; História, Geografia, Filosofia e Sociologia; Biologia, Química e Física; Língua Portuguesa, Literatura, Artes, Educação Física, Inglês e Espanhol. Uma questão pode receber até 12 conteúdos de disciplinas da mesma área.
+Cada questão pertence a uma área do ENEM e pode receber até 12 conteúdos. A [taxonomia](../src/modules/questions/taxonomy.ts) organiza os conteúdos por disciplina. A classificação alimenta as estatísticas por disciplina e os filtros específicos da API.
 
-A taxonomia editorial está em `src/modules/questions/taxonomy.ts`, tomando os [objetos de conhecimento da matriz do ENEM](https://download.inep.gov.br/enem/outros_documentos/enem_matriz_referencia.pdf) como referência de organização. Os rótulos não são classificações oficiais dos itens nem metadados fornecidos pela ENEM.dev. A redação não faz parte do catálogo de questões objetivas. A lista é extensível e não pretende esgotar todos os recortes pedagógicos possíveis; mantenha os IDs estáveis ao ampliar os conteúdos.
+## Estados da classificação
 
-## Uso pelo estudante
+| Estado | Uso |
+| --- | --- |
+| Sem classificação | A questão ainda não tem registro de classificação. |
+| `PENDING` | A sugestão aguarda revisão. |
+| `AUTOMATIC` | A classificação automática está disponível para consulta. |
+| `APPROVED` | Um revisor confirmou os conteúdos. |
+| `REJECTED` | Um revisor optou por deixar a questão sem conteúdos. |
 
-Os filtros por disciplina e conteúdo continuam disponíveis na API e na curadoria. A interface do estudante filtra apenas por área, edição e idioma, e a questão exibe somente a área do conhecimento. Na API, sem conteúdo marcado, o filtro inclui todos os conteúdos classificados da disciplina; com vários conteúdos, basta a questão possuir um deles. Ano, idioma, área e demais filtros são combinados por interseção.
+Só as classificações `AUTOMATIC` e `APPROVED` entram nos filtros por conteúdo. Uma questão sem classificação ainda pode ser encontrada pela área.
 
-Classificações `AUTOMATIC` e `APPROVED` entram nesses filtros. A questão indica quando o conteúdo foi classificado automaticamente, sem revisão humana. Questões pendentes, rejeitadas ou sem classificação continuam disponíveis nos filtros normais por área. A disponibilidade e a criação de simulados usam a mesma consulta; não há redução silenciosa da quantidade solicitada. A API também impede apresentar um treino filtrado por conteúdo como prova completa.
+## Gerar sugestões
 
-## Classificação automática de todo o catálogo
-
-O comando abaixo analisa as questões disponíveis e publica o conteúdo principal somente quando passa pelos critérios conservadores. As demais sugestões ficam pendentes, sem promover contas ou atribuir revisão humana:
-
-```sh
-npm run questions:classify:auto -- --apply
-```
-
-Sem `--apply`, gera apenas um plano. `--limit 100` permite examinar uma amostra. Um plano gerado pode ser publicado sem repetir a inferência:
+Durante a importação, o sistema já procura indícios de conteúdo no texto da questão. Para processar novamente o catálogo, execute `npm run questions:classify`. Use `--limit` para restringir a quantidade de questões analisadas.
 
 ```sh
-npm run questions:classify:auto -- --apply --plan storage/classification/automatic-<data>.json
+npm run questions:classify -- --limit 100
 ```
 
-O modelo [multilíngue MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2) é baixado na primeira execução e executado localmente por Transformers.js. A revisão do modelo e a versão do algoritmo são fixadas no código. Não há envio dos enunciados para um serviço de inferência. A biblioteca é uma dependência de desenvolvimento e o servidor de estudantes não carrega o modelo.
+## Classificar com o modelo local
 
-A análise combina similaridade dos textos com os nomes/descrições da taxonomia e termos técnicos do enunciado. Palavras presentes apenas em alternativas não recebem bônus de conteúdo, evitando que distratores determinem os rótulos. Candidatos são restritos à área e ao idioma. Na versão `semantic-minilm-context-v3-conservative`, casos de baixa similaridade, candidatos próximos ou sem sustentação suficiente permanecem `PENDING` e não entram nos filtros por conteúdo. Não se publica mais um rótulo só para preencher o catálogo inteiro. Questões pendentes continuam consultáveis pela área. Esse sinal e a similaridade não são uma probabilidade de acerto nem uma validação pedagógica; um rótulo automático pode estar errado mesmo sem o sinal. Não há interpretação das imagens.
-
-Planos, relatório de aplicação e backup dos metadados anteriores ficam em `storage/classification/`; os pesos ficam em `storage/models/`, ambos ignorados pelo Git. A aplicação revalida hash/revisão sob bloqueio de linha, preserva classificações aprovadas/rejeitadas por humanos e detecta alterações concorrentes. Reexecutar a mesma versão sobre conteúdo inalterado preserva a classificação. Questões rejeitadas ou indisponíveis no catálogo não são reativadas, e snapshots/respostas/mídias não são alterados.
-
-## Sugestões e revisão
-
-O comando de sugestões `questions:classify` continua usando palavras-chave normalizadas, sem modelo de IA. Examina enunciado e alternativas e mantém o resultado como `PENDING`. O idioma da fonte permite uma sugestão ampla de leitura em inglês/espanhol. Sugestões pendentes não são publicadas automaticamente por esse comando; use o fluxo semântico acima para publicação automática. Nenhum dos classificadores utiliza o gabarito.
-
-Novas importações geram sugestões automaticamente. Para preencher ou atualizar as pendências do catálogo existente:
+O comando abaixo gera um plano para até 100 questões. Na primeira execução, o projeto baixa o modelo `Xenova/paraphrase-multilingual-MiniLM-L12-v2` para `storage/models/`. A análise roda na CPU.
 
 ```sh
-npm run db:deploy
-npm run db:generate
-npm run questions:classify
+npm run questions:classify:auto -- --limit 100
 ```
 
-Opcionalmente, `npm run questions:classify -- --limit 100` limita a quantidade de registros examinados, começando pelo início do catálogo. A execução completa é retomável por idempotência: conteúdo e versão de regras iguais preservam as sugestões existentes. Uma nova versão das regras atualiza somente pendências; aprovações e rejeições de conteúdo inalterado são preservadas.
+Confira o arquivo `automatic-*.json` indicado no terminal. O arquivo `before-*.json` guarda a classificação anterior. Os dois ficam em `storage/classification/`.
 
-Nenhuma conta recebe privilégio automaticamente. Quando a equipe definir uma conta já cadastrada para revisar:
+Para aplicar o plano revisado, substitua `automatic-EXEMPLO.json` pelo nome gerado.
 
 ```sh
-npm run questions:reviewer -- --email revisor@exemplo.com
+npm run questions:classify:auto -- --plan storage/classification/automatic-EXEMPLO.json --apply
 ```
 
-Esse comando administrativo local promove a conta ao papel existente `ADMIN`; cadastro e edição pública de perfil não permitem essa promoção. Recarregue o site e abra **Revisar conteúdos** no menu. A tela permite percorrer pendências, automáticas, aprovadas, rejeitadas ou questões sem sugestão, filtrar por área, corrigir conteúdos e aprovar ou deixar sem classificação. Não é um editor do enunciado ou do gabarito. Os acessos HTTP exigem sessão de administrador, e alterações também exigem CSRF e validação de origem/JSON.
+Sem `--apply`, o comando automático não altera as classificações no banco. Ele preserva decisões manuais e encaminha casos incertos para revisão. As opções `--limit` e `--plan` não podem ser usadas juntas.
 
-Cada revisão registra usuário, data e revisão numérica. Alterações simultâneas com uma revisão antiga retornam HTTP 409; atualize a fila para trabalhar sobre a versão atual. A reimportação de enunciado, área ou idioma alterados invalida a classificação anterior e gera uma pendência na mesma transação. Ela não altera snapshots, respostas ou mídias históricas. Alterar somente o gabarito não altera o hash da classificação temática.
+## Revisar pela interface
 
-## Persistência e testes
+O comando abaixo atribui a função `ADMIN` a uma conta existente. Use uma conta destinada à revisão e substitua o e-mail de exemplo.
 
-`question_classifications` é uma tabela aditiva ligada a `questions`, com conteúdos, situação, indícios, hash do conteúdo, revisão e autoria da revisão. Os campos legados `Question.subject/topic` permanecem intactos. A classificação não entra no snapshot das alternativas; os filtros escolhidos ficam registrados no JSON do simulado.
+```sh
+npm run questions:reviewer -- --email revisor@example.com
+```
 
-`npm run test:integration` cobre autorização, CSRF/origem, validação da taxonomia, conflitos de revisão, filtros/aprovação, disponibilidade, snapshots e invalidação por alteração de conteúdo. `npm run test:browser` cobre os filtros por área, a aprovação/correção pela equipe e a criação de um simulado, usando somente usuários e questões temporários no banco `_test`.
+Entre novamente na conta e abra **Perfil → Revisar conteúdos**. Selecione a situação e a área, confira o enunciado e aprove os conteúdos ou escolha **Deixar sem classificação**. Se outro revisor tiver alterado o registro, atualize a fila antes de salvar.
+
+[API de revisão](api.md#revisão-do-catálogo) · [Guia](guia.md)

@@ -1,49 +1,38 @@
-# Produto
+# Funcionalidades do Noesis
 
-## Visão geral
+O Noesis permite estudar para o ENEM com questões de edições anteriores. O estudante pode praticar uma questão por vez ou montar um simulado com prazo para terminar.
 
-O Noesis é uma plataforma web de estudo para o ENEM, desenvolvida como trabalho de conclusão de curso. O sistema reúne questões de edições anteriores, permite montar simulados e acompanha a evolução do estudante.
+## Questões
 
-## Público
+Filtre por área, edição e idioma. Depois de escolher uma alternativa, clique em **Responder** para ver a correção. A opção **Rever meus erros** reúne as questões disponíveis cuja última resposta foi incorreta. Quando o estudante acerta uma delas, ela sai da lista.
 
-Estudantes que se preparam para o ENEM, tanto no computador quanto no celular.
+## Simulados
 
-## Objetivo
+Escolha uma área, combine áreas ou selecione um dia de prova. O simulado aceita de 1 a 90 questões e de 1 a 330 minutos. A plataforma informa se há questões suficientes para a seleção.
 
-Permitir que o estudante resolva questões, faça simulados e acompanhe seu progresso com clareza. A interface tem quatro destinos principais: Questões, Simulados, Meu progresso e Ranking. A conta fica em acesso secundário.
+| Edição | Dia 1 | Dia 2 |
+| --- | --- | --- |
+| Até 2016 | Ciências Humanas e Ciências da Natureza | Linguagens e Matemática |
+| A partir de 2017 | Linguagens e Ciências Humanas | Ciências da Natureza e Matemática |
 
-## Contexto de uso
+Um dia completo reúne 45 questões de cada área da mesma edição. Para uma prova completa com Linguagens a partir de 2010, escolha inglês ou espanhol. A redação fica fora do simulado.
 
-A aplicação é servida em português brasileiro pelo próprio servidor Express. Depois de entrar, o estudante chega diretamente às questões. Ele pode filtrar por área, edição e idioma, responder, conferir a correção, revisar erros, criar um simulado em um único formulário ou retomar uma prova.
+Cada simulado permite uma tentativa. As respostas são salvas durante a prova. Fechar a página não pausa o tempo. Após a finalização, o estudante pode consultar o gabarito e o número de acertos. O resultado não estima a nota pela TRI.
 
-Disciplina e conteúdo continuam disponíveis na API por compatibilidade, mas não são controles da interface. As datas de estudo seguem o horário de Brasília.
+## Meu progresso
 
-## Funcionalidades e limites
+O painel mostra respostas, acertos e desempenho por área. Na análise por disciplina, vale a resposta mais recente de cada questão classificada.
 
-- Catálogo local importado da ENEM.dev, com imagens arquivadas e classificação por disciplina e conteúdo.
-- Simulados com snapshots históricos, salvamento automático e correção por acertos, sem TRI.
-- Gamificação com XP, nível e sequência. Uma questão respondida no dia mantém a sequência; simulados contam após a finalização. Visitas, tempo de foco e dias protegidos não contam. Não há tarefas de coleta.
-- Ranking geral e semanal por XP real, com patente, moldura e medalhas. Semana começa segunda no horário de Brasília. Nome, XP, nível, moldura e quantidade de medalhas são públicos. A foto é privada.
-- O perfil reúne foto privada, patente por XP, medalhas por desempenho em simulados e molduras liberadas pela quantidade de medalhas. Não é necessário resgatar recompensas.
-- Conta com nome, e-mail e saída. A curadoria fica em acesso secundário, restrito a contas autorizadas. A correção não abre avaliação de dificuldade.
-- Histórico e XP já creditados, autenticação, navegação por hash, acessibilidade por teclado e temas claro/escuro são preservados. Rotas e tabelas legadas permanecem por compatibilidade, mas o frontend não carrega seus módulos.
-- Frontend em JavaScript e CSS puros, com recursos e fontes locais e CSP same-origin.
+Uma questão respondida no dia mantém a sequência de estudos. As respostas do simulado contam no dia da finalização. O sistema segue o horário de Brasília.
 
-## Identidade
+## Ranking e perfil
 
-O nome Noesis e a base visual foram preservados: branco, preto, azul e fontes locais. A interface prioriza simplicidade e leitura confortável, com menos molduras, números decorativos e títulos dominantes.
+O primeiro acerto de uma questão vale 3 XP. Acertar uma questão pelo menos 24 horas após um erro pode render mais 1 XP de revisão, uma vez por questão.
 
-## Documentos relacionados
+O ranking geral considera o XP acumulado. O semanal soma os pontos de segunda a domingo. O nível do estudante sempre depende do total acumulado.
 
-- [arquitetura.md](arquitetura.md): organização técnica do sistema.
-- [api.md](api.md): rotas e contratos.
-- [design.md](design.md): sistema visual.
-- [interface.md](interface.md): decisões de interface.
-- [estudo-e-xp.md](historico/estudo-e-xp.md): regras de XP e sequência.
+Todas as contas de estudante participam do ranking. Nome ou apelido, posição, XP, nível, moldura e quantidade de medalhas ficam visíveis. A foto de perfil, o e-mail e as respostas são privados.
 
-## Princípios
+No perfil, o estudante pode alterar o nome, enviar uma foto e acompanhar as nove medalhas de simulados. A moldura Essencial está disponível desde o cadastro. Órbita exige uma medalha e Constelação exige três.
 
-- Estudo e clareza da tarefa vêm antes de decoração.
-- Mostrar progresso real e estados confiáveis, sem confundir XP com nota do ENEM.
-- Facilitar a continuidade entre questões e simulados, com uma próxima ação evidente.
-- Manter a privacidade e a autonomia do estudante.
+[Voltar ao guia](guia.md)

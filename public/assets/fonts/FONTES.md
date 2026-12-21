@@ -1,6 +1,10 @@
-# Fontes da referência ITSUA
+# Fontes do Noesis
 
-- `space-grotesk-latin.woff2`: Space Grotesk, obtida de https://itsua.com/fonts/space-grotesk-latin.woff2 em 2026-10-18.
-- `jetbrains-mono-latin.woff2`: JetBrains Mono, obtida de https://itsua.com/fonts/jetbrains-mono-latin.woff2 em 2026-10-18.
+Os arquivos são servidos pelo próprio Noesis. As duas famílias usam a SIL Open Font License 1.1.
 
-Ambas são distribuídas sob SIL Open Font License 1.1; licenças originais acompanham os arquivos `SPACE-GROTESK-OFL.txt` e `JETBRAINS-MONO-OFL.txt`. São hospedadas localmente para respeitar a CSP e evitar requisições de fontes a terceiros.
+| Família | Arquivo local | Origem | Licença |
+| --- | --- | --- | --- |
+| Space Grotesk | [WOFF2](space-grotesk-latin.woff2) | [ITSUA](https://itsua.com/fonts/space-grotesk-latin.woff2) | [OFL](SPACE-GROTESK-OFL.txt) |
+| JetBrains Mono | [WOFF2](jetbrains-mono-latin.woff2) | [ITSUA](https://itsua.com/fonts/jetbrains-mono-latin.woff2) | [OFL](JETBRAINS-MONO-OFL.txt) |
+
+Os arquivos foram obtidos em 18 de outubro de 2026. As declarações `@font-face` ficam em [styles.css](../../styles.css).

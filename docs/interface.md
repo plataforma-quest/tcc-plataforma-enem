@@ -1,43 +1,26 @@
-# Interface
+# Navegação
 
-Este documento registra as decisões de interface do Noesis: o que a tela mostra, como o estudante navega e o que foi retirado do escopo original.
+Após o login, o Noesis abre a página de questões. Os links abaixo usam a parte do endereço que vem depois do domínio.
 
-## Escopo
+| Página | Endereço | O que fazer |
+| --- | --- | --- |
+| Questões | `/#/questoes` | Aplicar filtros, responder e rever erros. |
+| Simulados | `/#/simulados` | Retomar uma tentativa ou consultar resultados. |
+| Novo simulado | `/#/estudar` | Escolher áreas, edições, idioma, quantidade e duração. |
+| Meu progresso | `/#/historico` | Consultar acertos, sequência de estudos e XP. |
+| Ranking | `/#/ranking` | Alternar entre a classificação geral e a semanal. |
+| Perfil | `/#/perfil` | Alterar nome, foto e moldura, consultar medalhas ou sair. |
 
-A preparação essencial ficou concentrada em questões e simulados, com XP, nível e sequência. O timer de foco foi retirado. A referência visual original é a base da identidade, mas não obriga a manter sua densidade ou ornamentação.
+## Durante a prova
 
-O Ranking geral e semanal é uma extensão funcional opcional, no mesmo visual do restante da plataforma. Ele não é um redesign nem uma restauração dos módulos retirados.
+Use o mapa para ir direto a uma questão. Riscar uma alternativa ajuda a organizar a leitura. Para registrar a resposta, selecione a alternativa e aguarde a confirmação de salvamento.
 
-## Estrutura
+Se fechar a página, abra **Simulados** para continuar. Ao finalizar, as respostas ficam disponíveis para consulta e não podem mais ser alteradas.
 
-A plataforma tem quatro destinos principais — Questões, Simulados, Meu progresso e Ranking — e uma conta secundária. Não há painel intermediário, sidebar, tarefas de coleta ou telas de comunidade.
+## Preferências
 
-- **Questões:** entrada direta após o login. Os filtros ficam recolhidos em uma linha e só são abertos quando o estudante quer mudar o treino. A questão aparece com a área do conhecimento como único metadado.
-- **Simulados:** criação em um único formulário e retomada de provas em andamento. O mapa da prova é opcional.
-- **Meu progresso:** respostas, acertos, desempenho por área e sequência de dias estudados.
-- **Ranking:** comparação por XP, com patente, moldura e medalhas. A tabela é discreta, sem pódio.
+O tema inicial segue a preferência do dispositivo. O botão no cabeçalho alterna entre os temas claro e escuro. A escolha fica salva no navegador.
 
-## Identidade visual
+A opção **Revisar conteúdos** aparece apenas para contas autorizadas a [classificar questões](conteudos.md). A revisão de erros do próprio estudante fica em **Questões**.
 
-Branco, tinta e azul Noesis. Space Grotesk local para leitura e controles; JetBrains Mono apenas para medidas. Títulos menores, superfícies leves, cantos discretos de 3–6px e divisórias somente quando ajudam a leitura. Os temas claro e escuro são equivalentes.
-
-O detalhamento de cores, tipografia, espaçamento e componentes está em [design.md](design.md).
-
-## Navegação e responsividade
-
-O cabeçalho traz a marca, os quatro links e os controles de conta e tema. Até 800px, os links ficam em uma segunda linha sempre visível, sem gaveta. Até 360px, a navegação usa um grid de quatro colunas, com quebra de texto permitida.
-
-## Privacidade no ranking
-
-O ranking inclui todos os estudantes automaticamente. Ficam públicos o nome, o XP, o nível, a moldura e a quantidade de medalhas. E-mail e respostas nunca são exibidos. A semana começa na segunda-feira, no horário de Brasília, e o nível considera o XP total.
-
-## Remoções e compatibilidade
-
-- O perfil permite enviar ou remover uma foto privada, escolher moldura e consultar a patente e as medalhas. O ranking não exibe essas fotos.
-- Mantidos: catálogo, curadoria, correção, autosave, snapshots, mídia local, filtros necessários, provas históricas, riscos de alternativas, conta, temas e acessibilidade.
-- Dados e APIs anteriores permanecem por compatibilidade. As suítes de navegador dos módulos retirados foram substituídas pelo fluxo simplificado; os testes de integração continuam verificando as APIs legadas.
-- O progresso simples usa `/users/me/progress`, o XP já registrado e a sequência de dias com atividade de questão. Uma resposta conta; simulados entram após a correção.
-
-## Testes e capturas
-
-Os testes de navegador estão em `tests/browser.cjs` e os testes de progresso em `tests/simple-progress.test.cjs`. As capturas são geradas em `storage/previews/`, que não é versionado, e usam dados temporários de teste.
+[Regras de estudo](produto.md) · [Estilos da interface](design.md) · [Guia](guia.md)
