@@ -9,7 +9,7 @@ Nosso objetivo foi reunir em um só lugar questões de provas anteriores, simula
 </p>
 
 <p align="center">
-  <a href="docs/noesis.webm">Ver demonstração em vídeo (WebM)</a> · <a href="docs/imagens/progresso.png">Ver versão mobile</a>
+  <a href="docs/imagens/progresso.png">Ver painel de desempenho no celular</a>
 </p>
 
 ## Funcionalidades
@@ -77,6 +77,4 @@ Para acelerar o processo, consulte a opção de [importação a partir de uma c�
 
 ## Equipe
 
-[Pedro Henrique](https://github.com/phc-silva), Raphael Delfino, Ryan Wallace e Thiago Rodrigues.
-
-Entre as contribuições de Pedro Henrique estão a implementação do [ranking geral e semanal](https://github.com/plataforma-quest/tcc-plataforma-enem/commit/6373b8e), a [personalização do perfil](https://github.com/plataforma-quest/tcc-plataforma-enem/commit/cbd45d6) e os testes dessas funcionalidades.
+Pedro Henrique, Raphael Delfino, Ryan Wallace e Thiago Rodrigues.
